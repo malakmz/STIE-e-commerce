@@ -4,7 +4,6 @@ import Link from "next/link";
 
 export type ProductCardData = {
   id: string;
-  slug: string;
   name: string;
   description: string;
   image: string[];
@@ -37,7 +36,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
       </CardContent>
       <CardFooter>
         <Link
-          href={`/products/${product.slug}`}
+          href={`/products/${product.id}`}
           className="w-full rounded-md bg-primary px-4 py-2 text-center text-sm text-primary-foreground hover:bg-primary/90"
         >
           View details
