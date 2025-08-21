@@ -10,7 +10,7 @@ export default async function ProductDetail({ params }: Props) {
   if (!product) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-16">
-        <p className="text-muted-foreground">Product not found.</p>
+        <p className="text-muted-foreground">Produit introuvable.</p>
       </div>
     );
   }
@@ -22,22 +22,22 @@ export default async function ProductDetail({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      {/* Breadcrumb */}
+      {/* Fil d'Ariane */}
       <nav className="mb-6 text-sm text-muted-foreground">
         <Link href="/" className="hover:underline">
-          Home
+          Accueil
         </Link>
         <span className="mx-2">/</span>
         <Link href="/products" className="hover:underline">
-          Products
+          Produits
         </Link>
         <span className="mx-2">/</span>
         <span className="text-foreground">{product.name}</span>
       </nav>
 
-      {/* Main */}
+      {/* Principal */}
       <div className="grid gap-10 md:grid-cols-2">
-        {/* Image / gallery */}
+        {/* Image / galerie */}
         <div className="space-y-3">
           <div className="overflow-hidden rounded-xl border bg-white shadow">
             <Image
@@ -50,7 +50,7 @@ export default async function ProductDetail({ params }: Props) {
             />
           </div>
 
-          {/* Thumbnails */}
+          {/* Vignettes */}
           {images.length > 1 && (
             <div className="grid grid-cols-4 gap-3">
               {images.slice(1, 5).map((src, i) => (
@@ -67,7 +67,7 @@ export default async function ProductDetail({ params }: Props) {
           )}
         </div>
 
-        {/* Info */}
+        {/* Infos */}
         <div className="flex flex-col gap-6">
           <header>
             <h1 className="text-3xl font-bold tracking-tight">
@@ -80,38 +80,38 @@ export default async function ProductDetail({ params }: Props) {
             )}
           </header>
 
-          {/* Specs / tags – swap with real data later */}
+          {/* Caractéristiques / tags – à remplacer par de vraies données plus tard */}
           <section className="rounded-lg border bg-card p-5 shadow-sm">
             <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
-              Typical specs
+              Caractéristiques habituelles
             </h2>
             <ul className="grid list-disc grid-cols-1 gap-2 pl-5 text-sm">
-              <li>Custom dimensions & finishing</li>
-              <li>CMYK/spot colors, food-safe inks</li>
-              <li>MOQ based on material & size</li>
+              <li>Dimensions et finitions personnalisées</li>
+              <li>Couleurs CMJN/tons directs, encres aptes au contact alimentaire</li>
+              <li>Quantité minimale selon le matériau et la taille</li>
             </ul>
           </section>
 
-          {/* CTA */}
+          {/* Appel à l'action */}
           <div className="rounded-lg border bg-card p-5 shadow-sm">
             <p className="text-sm text-muted-foreground">
-              Like this as a reference? Send us a request and we’ll contact you.
+              Cette référence vous convient ? Envoyez-nous une demande et nous vous contacterons.
             </p>
             <Link
               href={`/order?ref=${encodeURIComponent(product.id)}`}
               className="mt-4 inline-flex items-center justify-center rounded-md bg-primary px-5 py-2 text-primary-foreground transition hover:bg-primary/90"
             >
-              Use this as reference
+              Utiliser comme référence
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Similar products – optional placeholder */}
+      {/* Produits similaires – espace réservé */}
       <section className="mt-14">
-        <h3 className="mb-4 text-lg font-semibold">Similar products</h3>
+        <h3 className="mb-4 text-lg font-semibold">Produits similaires</h3>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {/* Replace with real data later */}
+          {/* À remplacer par de vraies données plus tard */}
           <div className="h-40 rounded-lg border bg-white shadow-sm" />
           <div className="h-40 rounded-lg border bg-white shadow-sm" />
           <div className="h-40 rounded-lg border bg-white shadow-sm" />
