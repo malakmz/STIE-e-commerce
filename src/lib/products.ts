@@ -13,10 +13,43 @@ export type ProductCardData = {
 };
 /** Helper: normalize DB JSON to string[] */
 function toStringArray(v: unknown): string[] {
-  return Array.isArray(v)
-    ? v.filter((x): x is string => typeof x === "string")
-    : [];
+  // Already an array -> keep only strings
+  if (Array.isArray(v)) {
+    return v.filter((x): x is string => typeof x === "string");
+  }
+
+  // JSON stored as string (very common with mysql2)
+  if (typeof v === "string") {
+    try {
+      const parsed = JSON.parse(v);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((x): x is string => typeof x === "string");
+      }
+      if (typeof parsed === "string") {
+        return [parsed];
+      }
+      return [];
+    } catch {
+      // plain string like "/images/products/x.jpg"
+      return v.trim() ? [v] : [];
+    }
+  }
+
+  // Some drivers can return Buffer for JSON columns
+  if (v instanceof Buffer) {
+    try {
+      const parsed = JSON.parse(v.toString("utf8"));
+      return Array.isArray(parsed)
+        ? parsed.filter((x): x is string => typeof x === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  return [];
 }
+
 export async function listProducts(): Promise<ProductCardData[]> {
   const db = await getDb();
   const rows = await db.select().from(products).orderBy(products.name);
