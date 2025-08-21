@@ -1,5 +1,10 @@
 import {
-  mysqlTable, varchar, text, date, mysqlEnum, index
+  mysqlTable,
+  varchar,
+  text,
+  date,
+  mysqlEnum,
+  index,
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 import { products } from "./products";
@@ -7,7 +12,11 @@ import { followUpRequests } from "./followUpRequests";
 
 // Reusable values (not a builder)
 const ORDER_STATUS = [
-  "pending", "approved", "rejected", "fulfilled", "cancelled",
+  "pending",
+  "approved",
+  "rejected",
+  "fulfilled",
+  "cancelled",
 ] as const;
 
 export const orderRequests = mysqlTable(
@@ -32,10 +41,13 @@ export const orderRequests = mysqlTable(
   })
 );
 
-export const orderRequestsRelations = relations(orderRequests, ({ one, many }) => ({
-  product: one(products, {
-    fields: [orderRequests.productId],
-    references: [products.productId],
-  }),
-  followUps: many(followUpRequests), // 0..many follow-ups per order
-}));
+export const orderRequestsRelations = relations(
+  orderRequests,
+  ({ one, many }) => ({
+    product: one(products, {
+      fields: [orderRequests.productId],
+      references: [products.productId],
+    }),
+    followUps: many(followUpRequests), // ne remonte que ceux dont order_request_id = orderRequestId
+  })
+);

@@ -1,7 +1,7 @@
 // src/db/seed.ts
 import "dotenv/config";
-import mysql from "mysql2/promise"; // ✅ default import
-import { drizzle } from "drizzle-orm/mysql2"; // ✅ mysql2 driver
+import mysql from "mysql2/promise";
+import { drizzle } from "drizzle-orm/mysql2";
 import { randomUUID } from "crypto";
 import * as schema from "./schema";
 
@@ -19,19 +19,25 @@ function uid() {
   return randomUUID();
 }
 
+// util: string YYYY-MM-DD pour les colonnes DATE
+function ymd(d = new Date()) {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 async function main() {
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is not set");
   }
 
   const pool = await mysql.createPool({ uri: process.env.DATABASE_URL });
-
   const db = drizzle(pool, { schema, mode: "default" });
 
   console.log("⏳ Seeding…");
 
-  // ---- Clean existing data (optional) ----
-  // Disable FKs to delete in any order
+  // Reset (optionnel)
   await pool.query("SET FOREIGN_KEY_CHECKS=0");
   await db.delete(followUpRequests);
   await db.delete(reviews);
@@ -42,8 +48,7 @@ async function main() {
   await db.delete(services);
   await pool.query("SET FOREIGN_KEY_CHECKS=1");
 
-  // ---- Sample data ----
-  // Categories
+  // --- Categories ---
   const catElectronicsId = uid();
   const catClothingId = uid();
   const catHomeId = uid();
@@ -54,11 +59,7 @@ async function main() {
       categoryName: "Electronics",
       categoryImage: [],
     },
-    {
-      categoryId: catClothingId,
-      categoryName: "Clothing",
-      categoryImage: [],
-    },
+    { categoryId: catClothingId, categoryName: "Clothing", categoryImage: [] },
     {
       categoryId: catHomeId,
       categoryName: "Home & Kitchen",
@@ -66,7 +67,7 @@ async function main() {
     },
   ]);
 
-  // Products
+  // --- Products ---
   const prodPhoneId = uid();
   const prodShoesId = uid();
   const prodMixerId = uid();
@@ -95,7 +96,7 @@ async function main() {
     },
   ]);
 
-  // Reviews (for products)
+  // --- Reviews ---
   await db.insert(reviews).values([
     {
       reviewId: uid(),
@@ -113,18 +114,18 @@ async function main() {
     },
   ]);
 
-  // Admins
+  // --- Admins ---
   await db.insert(admins).values([
     {
       adminId: uid(),
       username: "admin",
       email: "admin@example.com",
-      password: "hashed-password-here", // store a hash in real life
+      password: "hashed-password-here",
       profileImg: [],
     },
   ]);
 
-  // Services
+  // --- Services ---
   await db.insert(services).values([
     {
       serviceId: uid(),
@@ -134,55 +135,63 @@ async function main() {
     },
   ]);
 
-  // Order Requests
+  // --- Order Requests (orderDate est un DATE) ---
   const order1Id = uid();
   const order2Id = uid();
 
-  await db.insert(orderRequests).values([
-    {
-      orderRequestId: order1Id,
-      clientName: "Alice",
-      clientEmail: "alice@example.com",
-      clientPhone: "53968665",
-      message: "Please confirm availability.",
-      status: "pending",
-      orderDate: new Date() as unknown as any, // drizzle date() expects Date; cast for TS
-      productId: prodPhoneId,
-    },
-    {
-      orderRequestId: order2Id,
-      clientName: "Bob",
-      clientEmail: "bob@example.com",
-      clientPhone: "53968666",
-      message: "Gift wrap if possible.",
-      status: "approved",
-      orderDate: new Date() as unknown as any,
-      productId: prodShoesId,
-    },
-  ]);
+  await db.insert(orderRequests).values({
+    orderRequestId: order1Id, // Use the correct column name as defined in your schema
+    clientName: "Alice",
+    clientEmail: "alice@example.com",
+    clientPhone: "53968665",
+    message: "Please confirm availability.",
+    status: "pending",
+    orderDate: new Date(), // Use a Date object for DATE columns
+    productId: prodPhoneId,
+  });
 
-  // Follow-up Requests (0..many per order)
+  await db.insert(orderRequests).values({
+    orderRequestId: order2Id, // Use the correct column name as defined in your schema
+    clientName: "Bob",
+    clientEmail: "bob@example.com",
+    clientPhone: "53968666",
+    message: "Gift wrap if possible.",
+    status: "approved",
+    orderDate: new Date(),
+    productId: prodShoesId,
+  });
+
+  // --- Follow-up Requests (FK vers order_request_id est optionnelle) ---
   await db.insert(followUpRequests).values([
+    // lié à une commande existante
     {
       followUpRequestId: uid(),
       clientName: "Alice",
       clientPhone: "53968667",
       clientEmail: "alice@example.com",
-      orderRequestId: order1Id,
+      message: "Any ETA for shipping?",
+      contactType: "existing-order", // ✅ nouvelle enum
+      orderRequestId: order1Id, // ✅ présent
     },
+    // un deuxième suivi lié
     {
       followUpRequestId: uid(),
       clientName: "Alice",
       clientPhone: "53968668",
       clientEmail: "alice@example.com",
+      message: "Please update tracking.",
+      contactType: "existing-order",
       orderRequestId: order1Id,
     },
+    // contact général (pas de commande)
     {
       followUpRequestId: uid(),
-      clientName: "Bob",
+      clientName: "Charlie",
       clientPhone: "53968669",
-      clientEmail: "bob@example.com",
-      orderRequestId: order2Id,
+      clientEmail: "charlie@example.com",
+      message: "Do you ship internationally?",
+      contactType: "general-contact", // ✅ pas de commande
+      orderRequestId: null, // ✅ FK nullable
     },
   ]);
 

@@ -8,18 +8,18 @@ export default async function ProductsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
-      {/* Page header */}
+      {/* En-tête de page */}
       <header className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Products</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Produits</h1>
           <p className="text-sm text-muted-foreground">
-            Browse our past work and use any item as a reference for your
-            request.
+            Parcourez nos réalisations et utilisez n’importe quel article comme
+            référence pour votre demande.
           </p>
         </div>
       </header>
 
-      {/* Client toolbar + grid */}
+      {/* Barre d’outils client + grille */}
       <ProductsClient items={items} />
     </div>
   );

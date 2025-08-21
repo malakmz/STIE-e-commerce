@@ -55,13 +55,13 @@ export default function ProductsClient({ items }: { items: Item[] }) {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search products…"
+          placeholder="Rechercher des produits..."
           className="w-full sm:max-w-xs"
         />
 
         {/* Sort */}
         <div className="flex items-center gap-2">
-          <label className="text-sm text-muted-foreground">Sort:</label>
+          <label className="text-sm text-muted-foreground">Trier:</label>
           <Select
             value={sort}
             onValueChange={(val) => setSort(val as "az" | "za" | "new")}
@@ -70,9 +70,9 @@ export default function ProductsClient({ items }: { items: Item[] }) {
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="az">Name A–Z</SelectItem>
-              <SelectItem value="za">Name Z–A</SelectItem>
-              <SelectItem value="new">Newest</SelectItem>
+              <SelectItem value="az">Nom A–Z</SelectItem>
+              <SelectItem value="za">Nom Z–A</SelectItem>
+              <SelectItem value="new">Plus récents</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -82,7 +82,7 @@ export default function ProductsClient({ items }: { items: Item[] }) {
       {filtered.length === 0 && (
         <div className="rounded-lg border p-10 text-center">
           <p className="text-sm text-muted-foreground">
-            No products match your search.
+            Aucun produit ne correspond à votre recherche.
           </p>
         </div>
       )}
@@ -97,7 +97,7 @@ export default function ProductsClient({ items }: { items: Item[] }) {
               name: p.name,
               description: p.description ?? "",
               image: p.image.length ? p.image : ["/images/products/images.png"], // fallback
-              priceLabel: "Request a quote",
+              priceLabel: "Demander un devis",
             }}
           />
         ))}
@@ -116,7 +116,7 @@ export default function ProductsClient({ items }: { items: Item[] }) {
       {visible < filtered.length && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => setVisible((v) => v + 8)}>
-            Load more
+            Charger plus
           </Button>
         </div>
       )}
