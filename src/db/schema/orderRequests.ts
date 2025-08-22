@@ -1,9 +1,10 @@
 import {
-  mysqlTable, varchar, text, date, mysqlEnum, index
+  mysqlTable, varchar, text, date, mysqlEnum, index, json
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 import { products } from "./products";
 import { followUpRequests } from "./followUpRequests";
+import { type Attachment } from "@/lib/types";
 
 // Reusable values (not a builder)
 const ORDER_STATUS = [
@@ -26,6 +27,7 @@ export const orderRequests = mysqlTable(
     orderDate: date("order_date").notNull(),
 
     productId: varchar("product_id", { length: 36 }).notNull(),
+    attachments: json("attachments").$type<Attachment[]>().default([]),
   },
   (t) => ({
     productIdx: index("idx_order_requests_product").on(t.productId),

@@ -1,6 +1,7 @@
-import { mysqlTable, varchar, index, foreignKey } from "drizzle-orm/mysql-core";
+import { mysqlTable, varchar, index, foreignKey, json } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 import { orderRequests } from "./orderRequests";
+import { type Attachment } from "@/lib/types";
 
 export const followUpRequests = mysqlTable(
   "follow_up_requests",
@@ -14,6 +15,7 @@ export const followUpRequests = mysqlTable(
 
     // FK: each follow-up belongs to exactly one order (NOT NULL)
     orderRequestId: varchar("order_request_id", { length: 36 }).notNull(),
+    
   },
   (t) => ({
     // plain index (NOT UNIQUE) — allows many follow-ups per order
