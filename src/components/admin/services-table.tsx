@@ -1,4 +1,4 @@
-import { getServices } from "@/lib/services";
+import { getServices as getServicesAdmin } from "@/lib/services";
 import { ServicesDataTable } from "./services-data-table";
 
 interface ServicesTableProps {
@@ -24,7 +24,7 @@ export async function ServicesTable({ searchParams }: ServicesTableProps) {
     ? (searchParams.order as "asc" | "desc")
     : "asc";
 
-  const { services, total, pages } = await getServices(
+  const { services, total, pages } = await getServicesAdmin(
     page,
     10,
     search,

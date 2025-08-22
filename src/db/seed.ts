@@ -13,6 +13,7 @@ const {
   followUpRequests,
   admins,
   services,
+  partners,
 } = schema;
 
 function uid() {
@@ -46,6 +47,7 @@ async function main() {
   await db.delete(categories);
   await db.delete(admins);
   await db.delete(services);
+  await db.delete(partners);
   await pool.query("SET FOREIGN_KEY_CHECKS=1");
 
   // --- Categories ---
@@ -194,6 +196,40 @@ async function main() {
       orderRequestId: null, // ✅ FK nullable
     },
   ]);
+
+  await db.insert(partners).values([
+  {
+    partnerId: uid(),
+    name: "Acme Packaging",
+    logo: "/images/partners/acme.svg",     // follows your admins.profileImg pattern
+    website: "https://acme.example.com",
+  },
+  {
+    partnerId: uid(),
+    name: "BoxMania",
+    logo: "/images/partners/boxmania.png",
+    website: "https://boxmania.example.com",
+  },
+  {
+    partnerId: uid(),
+    name: "Hachicha",
+    logo: "/images/partners/boxmania.png",
+    website: "https://boxmania.example.com",
+  },
+  {
+    partnerId: uid(),
+    name: "Boiron",
+    logo: "/images/partners/boxmania.png",
+    website: "https://boxmania.example.com",
+  },
+  {
+    partnerId: uid(),
+    name: "Mania",
+    logo: "/images/partners/boxmania.png",
+    website: "https://boxmania.example.com",
+  },
+]);
+
 
   await pool.end();
   console.log("✅ Seed complete");

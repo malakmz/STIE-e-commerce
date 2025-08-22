@@ -70,9 +70,9 @@ const categorySchema = z.object({
 
 // Type from Drizzle (adjust if your table name differs)
 export type Category = {
-  category_id: string;
-  category_name: string;
-  category_image: string[] | null;
+  categoryId: string;
+  categoryName: string;
+  categoryImage: string[] | null;
 };
 
 // 2) Small helpers

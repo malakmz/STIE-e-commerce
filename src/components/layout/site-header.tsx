@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import Link from "next/link";
+import Link from "next/link"
 import {
   NavigationMenu,
   NavigationMenuList,
@@ -80,5 +80,5 @@ export default function SiteHeader({ categories }: Props) {
         </NavigationMenu>
       </div>
     </header>
-  );
+  )
 }

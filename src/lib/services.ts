@@ -7,6 +7,8 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import * as schema from "@/db/schema";
 import { asc, desc, eq, inArray, like, sql } from "drizzle-orm";
+import {services} from "@/db/schema";
+
 
 // Zod validation
 const serviceSchema = z.object({
@@ -45,7 +47,7 @@ function orderExpr(sort: "name" | "service_id", order: "asc" | "desc") {
 }
 
 // List with paging/search/sort
-export async function getServices(
+export async function getServicesAdmin(
   page = 1,
   limit = 10,
   search = "",
@@ -191,4 +193,9 @@ export async function deleteServices(ids: string[]) {
 
   await db.delete(schema.services).where(inArray(idCol, ids));
   revalidatePath("/admin/services");
+}
+
+export async function getServices(){
+    const db = await getDb()
+    return db.select().from(services).orderBy(services.name)
 }
