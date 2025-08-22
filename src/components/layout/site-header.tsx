@@ -9,30 +9,29 @@ import {
   NavigationMenuContent,
   NavigationMenuLink,
 } from "@/components/ui/navigation-menu";
-import {Button} from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 type Category = {
-  categoryId: string
-  categoryName: string
-  categoryImage: string[] | null
-}
+  categoryId: string;
+  categoryName: string;
+  categoryImage: string[] | null;
+};
 
 type Props = {
-  categories: Category[]
-}
+  categories: Category[];
+};
 
-export default function SiteHeader({categories}: Props) {
+export default function SiteHeader({ categories }: Props) {
   return (
     <header className="border-b">
       <div className="container mx-auto flex h-16 items-center justify-between">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <div className="h-6 w-6 bg-gray-400 rounded"/>
+          <div className="h-6 w-6 bg-gray-400 rounded" />
           <Link href="/" className="text-xl font-bold">
-          STIE
-        </Link>
+            STIE
+          </Link>
         </div>
-        
 
         {/* Navigation Menu */}
         <NavigationMenu>
@@ -56,7 +55,9 @@ export default function SiteHeader({categories}: Props) {
                   {categories.map((cat) => (
                     <li key={cat.categoryId}>
                       <NavigationMenuLink asChild>
-                        <Link href={`/products/${cat.categoryId}`}>{cat.categoryName}</Link>
+                        <Link href={`/products/${cat.categoryId}`}>
+                          {cat.categoryName}
+                        </Link>
                       </NavigationMenuLink>
                     </li>
                   ))}
@@ -71,7 +72,9 @@ export default function SiteHeader({categories}: Props) {
             </NavigationMenuItem>
 
             <Button asChild size="sm" className="ml-2">
-              <Link href="/quote" aria-label="Get a quote">Get a Quote</Link>
+              <Link href="/quote" aria-label="Get a quote">
+                Get a Quote
+              </Link>
             </Button>
           </NavigationMenuList>
         </NavigationMenu>

@@ -1,7 +1,22 @@
-// src/middleware.ts
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
+import { withAuth } from "next-auth/middleware";
 
-export function middleware(_req: NextRequest) {
-  return NextResponse.next();
-}
+export default withAuth(
+  function middleware(req) {
+    // Additional middleware logic can go here
+  },
+  {
+    callbacks: {
+      authorized: ({ token, req }) => {
+        // Protect all routes under /management/admin
+        if (req.nextUrl.pathname.startsWith("/admin")) {
+          return token?.role === "admin";
+        }
+        return true;
+      },
+    },
+  }
+);
+
+export const config = {
+  matcher: ["/admin/:path*"],
+};
