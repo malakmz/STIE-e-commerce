@@ -1,6 +1,6 @@
 import SiteHeader from "@/components/layout/site-header";
 import SiteFooter from "@/components/layout/site-footer";
-import { getCategories } from "@/lib/categories";
+import { getAllCategories, type Category } from "@/lib/categories"; // 👈 import type from SAME module
 import { Toaster } from "sonner";
 
 export default async function MarketingLayout({
@@ -8,7 +8,9 @@ export default async function MarketingLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const categories = await getCategories();
+  // categories will already be Category[] from lib/categories
+  const categories: Category[] = await getAllCategories();
+
   return (
     <>
       <SiteHeader categories={categories} />
