@@ -1,4 +1,4 @@
-import { getCategories } from "@/lib/categories";
+import { getCategoriesAdmin } from "@/lib/categories";
 import { CategoriesDataTable } from "./categories-data-table";
 
 interface CategoriesTableProps {
@@ -17,7 +17,7 @@ export async function CategoriesTable({ searchParams }: CategoriesTableProps) {
     searchParams.sort === "category_id" ? "category_id" : "category_name";
 
   const order: "asc" | "desc" = searchParams.order === "desc" ? "desc" : "asc";
-  const { categories, total, pages } = await getCategories(
+  const { categories, total, pages } = await getCategoriesAdmin(
     page,
     10,
     search,

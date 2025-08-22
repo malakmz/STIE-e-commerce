@@ -7,7 +7,14 @@ import { getDb } from "@/db";
 import * as schema from "@/db/schema";
 import { asc, desc, eq, inArray, like, sql } from "drizzle-orm";
 
-export async function getCategories(
+export async function getCategories() {
+  const db = await getDb();
+  return db
+    .select()
+    .from(schema.categories)
+    .orderBy(schema.categories.categoryName);
+}
+export async function getCategoriesAdmin(
   page = 1,
   limit = 10,
   search = "",
@@ -95,17 +102,17 @@ export async function getAllCategories(): Promise<Category[]> {
   const db = await getDb();
   const rows = await db
     .select({
-      category_id: schema.categories.categoryId,
-      category_name: schema.categories.categoryName,
-      category_image: schema.categories.categoryImage,
+      categoryId: schema.categories.categoryId,
+      categoryName: schema.categories.categoryName,
+      categoryImage: schema.categories.categoryImage,
     })
     .from(schema.categories)
     .orderBy(asc(schema.categories.categoryName));
 
   return rows.map((r) => ({
-    category_id: r.category_id,
-    category_name: r.category_name,
-    category_image: parseJsonArray(r.category_image),
+    category_id: r.categoryId,
+    category_name: r.categoryName,
+    category_image: parseJsonArray(r.categoryImage),
   }));
 }
 
