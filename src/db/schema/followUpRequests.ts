@@ -9,6 +9,7 @@ import {
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 import { orderRequests } from "./orderRequests";
+import { type Attachment } from "@/lib/types";
 
 const CONTACT_TYPE = ["existing-order", "general-contact"] as const;
 
