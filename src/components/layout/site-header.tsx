@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import Link from "next/link"
+import Link from "next/link";
 import {
   NavigationMenu,
   NavigationMenuList,
@@ -8,21 +8,21 @@ import {
   NavigationMenuTrigger,
   NavigationMenuContent,
   NavigationMenuLink,
-} from "@/components/ui/navigation-menu"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/navigation-menu";
+import { Button } from "@/components/ui/button";
 
 type Category = {
-  categoryId: string
-  categoryName: string
-  categoryImage: string[] | null
-}
+  categoryId: string;
+  categoryName: string;
+  categoryImage: string[] | null;
+};
 
 type Props = {
-  categories: Category[]
-}
+  categories: Category[];
+};
 
 const linkPill =
-  "px-3 py-1.5 text-sm rounded-full hover:bg-stone-100 hover:rounded-full hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus:text-neutral-50 focus:rounded-full"
+  "px-3 py-1.5 text-sm rounded-full hover:bg-stone-100 hover:rounded-full hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus:text-neutral-50 focus:rounded-full";
 
 export default function SiteHeader({ categories }: Props) {
   return (
@@ -66,14 +66,16 @@ export default function SiteHeader({ categories }: Props) {
               </NavigationMenuItem>
 
               <NavigationMenuItem>
-                <NavigationMenuTrigger className="rounded-full px-3 py-1.5 font-normal bg-transparent hover:bg-muted/50 hover:text-emerald-600">Produits</NavigationMenuTrigger>
+                <NavigationMenuTrigger className="rounded-full px-3 py-1.5 font-normal bg-transparent hover:bg-muted/50 hover:text-emerald-600">
+                  Produits
+                </NavigationMenuTrigger>
                 <NavigationMenuContent className="rounded-2xl p-2">
                   <ul className="grid gap-2 p-2 md:w-[420px]">
                     {categories.map((cat) => (
                       <li key={cat.categoryId}>
                         <NavigationMenuLink asChild>
                           <Link
-                            href={`/products/${cat.categoryId}`}
+                            href={`/products/c/${cat.categoryId}`}
                             className="block rounded-md px-3 py-2 hover:bg-muted/50 hover:text-emerald-600"
                           >
                             {cat.categoryName}
@@ -104,5 +106,5 @@ export default function SiteHeader({ categories }: Props) {
         </div>
       </div>
     </header>
-  )
+  );
 }

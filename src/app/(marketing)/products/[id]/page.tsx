@@ -87,7 +87,9 @@ export default async function ProductDetail({ params }: Props) {
             </h2>
             <ul className="grid list-disc grid-cols-1 gap-2 pl-5 text-sm">
               <li>Dimensions et finitions personnalisées</li>
-              <li>Couleurs CMJN/tons directs, encres aptes au contact alimentaire</li>
+              <li>
+                Couleurs CMJN/tons directs, encres aptes au contact alimentaire
+              </li>
               <li>Quantité minimale selon le matériau et la taille</li>
             </ul>
           </section>
@@ -95,7 +97,8 @@ export default async function ProductDetail({ params }: Props) {
           {/* Appel à l'action */}
           <div className="rounded-lg border bg-card p-5 shadow-sm">
             <p className="text-sm text-muted-foreground">
-              Cette référence vous convient ? Envoyez-nous une demande et nous vous contacterons.
+              Cette référence vous convient ? Envoyez-nous une demande et nous
+              vous contacterons.
             </p>
             <Link
               href={`/order?ref=${encodeURIComponent(product.id)}`}

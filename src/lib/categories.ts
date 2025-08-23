@@ -217,3 +217,64 @@ export async function deleteCategories(ids: string[]) {
     .where(inArray(schema.categories.categoryId, ids));
   revalidatePath("/admin/categories");
 }
+// --- Storefront-only shape (non-breaking) ---
+export type StorefrontCategory = {
+  id: string;
+  name: string;
+  image: string[]; // always an array, never null
+};
+
+// Normalize to array (reuses your parseJsonArray, but never returns null)
+function toArray(v: unknown): string[] {
+  const arr = parseJsonArray(v);
+  return Array.isArray(arr) ? arr : [];
+}
+// Single category for the public page /products/[categoryId]
+export async function getStorefrontCategoryById(
+  id: string
+): Promise<StorefrontCategory | null> {
+  const db = await getDb();
+  const c = schema.categories;
+
+  const rows = await db
+    .select({
+      id: c.categoryId,
+      name: c.categoryName,
+      image: c.categoryImage,
+    })
+    .from(c)
+    .where(eq(c.categoryId, id))
+    .limit(1);
+
+  const r = rows[0];
+  if (!r) return null;
+
+  return {
+    id: r.id,
+    name: r.name,
+    image: toArray(r.image),
+  };
+}
+
+// (Optional) list for storefront menus, if you ever need it
+export async function listStorefrontCategories(): Promise<
+  StorefrontCategory[]
+> {
+  const db = await getDb();
+  const c = schema.categories;
+
+  const rows = await db
+    .select({
+      id: c.categoryId,
+      name: c.categoryName,
+      image: c.categoryImage,
+    })
+    .from(c)
+    .orderBy(asc(c.categoryName));
+
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    image: toArray(r.image),
+  }));
+}
