@@ -1,4 +1,4 @@
-import { getServices as getServicesAdmin } from "@/lib/services";
+import { getServicesAdmin } from "@/lib/services";
 import { ServicesDataTable } from "./services-data-table";
 
 interface ServicesTableProps {

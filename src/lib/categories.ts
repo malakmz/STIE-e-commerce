@@ -110,9 +110,9 @@ export async function getAllCategories(): Promise<Category[]> {
     .orderBy(asc(schema.categories.categoryName));
 
   return rows.map((r) => ({
-    category_id: r.categoryId,
-    category_name: r.categoryName,
-    category_image: parseJsonArray(r.categoryImage),
+    categoryId: r.categoryId,
+    categoryName: r.categoryName,
+    categoryImage: parseJsonArray(r.categoryImage),
   }));
 }
 
@@ -131,9 +131,9 @@ export async function getCategory(id: string): Promise<Category | null> {
   const r = rows[0];
   return r
     ? {
-        category_id: r.category_id,
-        category_name: r.category_name,
-        category_image: parseJsonArray(r.category_image),
+        categoryId: r.category_id,
+        categoryName: r.category_name,
+        categoryImage: parseJsonArray(r.category_image),
       }
     : null;
 }

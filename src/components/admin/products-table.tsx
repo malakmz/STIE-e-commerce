@@ -1,4 +1,4 @@
-import { getProducts } from "@/lib/products";
+import { getProductsAdmin } from "@/lib/products";
 import { getAllCategories } from "@/lib/categories";
 import { ProductsDataTable } from "./products-data-table";
 
@@ -26,7 +26,7 @@ export async function ProductsTable({ searchParams }: ProductsTableProps) {
   const categoryId = searchParams.category ?? "";
 
   const [{ products, total, pages }, categories] = await Promise.all([
-    getProducts(page, 10, search, sort, order, categoryId),
+    getProductsAdmin(page, 10, search, sort, order, categoryId),
     getAllCategories(),
   ]);
 
