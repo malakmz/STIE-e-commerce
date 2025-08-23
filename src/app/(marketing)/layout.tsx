@@ -5,7 +5,7 @@ import SiteFooter from "@/components/layout/site-footer";
 
 
 
-export default async function RootLayout({
+export default async function MarketingLayout({
   children,
 }: {
   children: React.ReactNode
