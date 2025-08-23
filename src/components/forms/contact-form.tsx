@@ -1,7 +1,9 @@
+// components/forms/contact-form.tsx
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +17,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { toast } from "sonner";
+import { User, Phone, Mail, Hash, MessageSquare } from "lucide-react";
+
+// ===== Types =====
 
 type ContactType = "existing-order" | "general-contact";
 
@@ -29,6 +34,8 @@ interface FormData {
 
 type Errors = Partial<Record<keyof FormData, string>>;
 
+// ===== Component =====
+
 export default function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<FormData>({
@@ -40,10 +47,17 @@ export default function ContactForm() {
     message: "",
   });
   const [errors, setErrors] = useState<Errors>({});
+  const [messageCount, setMessageCount] = useState(0);
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
+
+  const phonePretty = useMemo(() => {
+    // Keep digits and format in groups: e.g. 12 345 678
+    const digits = formData.client_phone.replace(/\D/g, "").slice(0, 12);
+    return digits.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+  }, [formData.client_phone]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,15 +65,21 @@ export default function ContactForm() {
 
     // ✅ Client-side validation (fills inline errors + toast)
     const newErrors: Errors = {};
+
     if (!formData.client_name.trim()) {
       newErrors.client_name = "Merci de saisir votre nom complet.";
     }
-    if (!/^\+?\d{8}$/.test(formData.client_phone.trim())) {
-      newErrors.client_phone = "Entrez un numéro valide.";
+
+    // Accept +, spaces, dashes; at least 8 digits (TN = 8)
+    const phoneDigits = formData.client_phone.replace(/\D/g, "");
+    if (phoneDigits.length < 8) {
+      newErrors.client_phone = "Entrez un numéro valide (min. 8 chiffres).";
     }
+
     if (!/^\S+@\S+\.\S+$/.test(formData.client_email.trim())) {
       newErrors.client_email = "Merci de saisir une adresse email valide.";
     }
+
     if (
       formData.contact_type === "existing-order" &&
       !formData.order_request_id?.trim()
@@ -67,6 +87,7 @@ export default function ContactForm() {
       newErrors.order_request_id =
         "Vous devez fournir votre numéro de commande.";
     }
+
     if (!formData.message.trim()) {
       newErrors.message = "Merci de saisir un message.";
     }
@@ -87,7 +108,7 @@ export default function ContactForm() {
         body: JSON.stringify({
           ...formData,
           client_name: formData.client_name.trim(),
-          client_phone: formData.client_phone.trim(),
+          client_phone: phoneDigits, // send digits only
           client_email: formData.client_email.trim(),
           order_request_id: formData.order_request_id?.trim() || undefined,
           message: formData.message.trim(),
@@ -112,6 +133,7 @@ export default function ContactForm() {
       });
 
       setErrors({});
+      setMessageCount(0);
       setFormData({
         client_name: "",
         client_phone: "",
@@ -131,96 +153,109 @@ export default function ContactForm() {
   };
 
   return (
-    <Card>
+    <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle>Formulaire de contact</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <span>Formulaire de contact</span>
+        </CardTitle>
         <CardDescription>
           Remplissez ce formulaire pour nous contacter. Nous vous répondrons
           rapidement.
         </CardDescription>
       </CardHeader>
+
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           {/* Contact fields */}
-          <div className="space-y-4">
-            <div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {/* Name */}
+            <div className="space-y-2">
               <Label htmlFor="client_name">Nom complet *</Label>
-              <Input
-                id="client_name"
-                type="text"
-                value={formData.client_name}
-                onChange={(e) => {
-                  handleInputChange("client_name", e.target.value);
-                  if (errors.client_name)
-                    setErrors((prev) => ({ ...prev, client_name: undefined }));
-                }}
-                className={
-                  errors.client_name
-                    ? "border-red-500 focus-visible:ring-red-500"
-                    : ""
-                }
-                aria-invalid={!!errors.client_name}
-                placeholder="Votre nom complet"
-                required
-              />
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
+                <Input
+                  id="client_name"
+                  type="text"
+                  value={formData.client_name}
+                  onChange={(e) => {
+                    handleInputChange("client_name", e.target.value);
+                    if (errors.client_name)
+                      setErrors((p) => ({ ...p, client_name: undefined }));
+                  }}
+                  className={
+                    "pl-9 " +
+                    (errors.client_name
+                      ? "border-red-500 focus-visible:ring-red-500"
+                      : "")
+                  }
+                  aria-invalid={!!errors.client_name}
+                  placeholder="Votre nom complet"
+                  required
+                />
+              </div>
               {errors.client_name && (
-                <p className="text-sm text-red-500 mt-1">
-                  {errors.client_name}
-                </p>
+                <p className="text-sm text-red-500">{errors.client_name}</p>
               )}
             </div>
 
-            <div>
+            {/* Phone */}
+            <div className="space-y-2">
               <Label htmlFor="client_phone">Téléphone *</Label>
-              <Input
-                id="client_phone"
-                type="tel"
-                value={formData.client_phone}
-                onChange={(e) => {
-                  handleInputChange("client_phone", e.target.value);
-                  if (errors.client_phone)
-                    setErrors((prev) => ({ ...prev, client_phone: undefined }));
-                }}
-                className={
-                  errors.client_phone
-                    ? "border-red-500 focus-visible:ring-red-500"
-                    : ""
-                }
-                aria-invalid={!!errors.client_phone}
-                required
-                placeholder="Votre numéro de téléphone"
-              />
+              <div className="relative">
+                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
+                <Input
+                  id="client_phone"
+                  type="tel"
+                  inputMode="tel"
+                  value={phonePretty}
+                  onChange={(e) => {
+                    handleInputChange("client_phone", e.target.value);
+                    if (errors.client_phone)
+                      setErrors((p) => ({ ...p, client_phone: undefined }));
+                  }}
+                  className={
+                    "pl-9 " +
+                    (errors.client_phone
+                      ? "border-red-500 focus-visible:ring-red-500"
+                      : "")
+                  }
+                  aria-invalid={!!errors.client_phone}
+                  required
+                  placeholder="Ex. 12 345 678"
+                />
+              </div>
               {errors.client_phone && (
-                <p className="text-sm text-red-500 mt-1">
-                  {errors.client_phone}
-                </p>
+                <p className="text-sm text-red-500">{errors.client_phone}</p>
               )}
             </div>
 
-            <div>
+            {/* Email */}
+            <div className="space-y-2 md:col-span-2">
               <Label htmlFor="client_email">Email *</Label>
-              <Input
-                id="client_email"
-                type="email"
-                value={formData.client_email}
-                onChange={(e) => {
-                  handleInputChange("client_email", e.target.value);
-                  if (errors.client_email)
-                    setErrors((prev) => ({ ...prev, client_email: undefined }));
-                }}
-                className={
-                  errors.client_email
-                    ? "border-red-500 focus-visible:ring-red-500"
-                    : ""
-                }
-                aria-invalid={!!errors.client_email}
-                required
-                placeholder="votre.email@exemple.com"
-              />
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
+                <Input
+                  id="client_email"
+                  type="email"
+                  value={formData.client_email}
+                  onChange={(e) => {
+                    handleInputChange("client_email", e.target.value);
+                    if (errors.client_email)
+                      setErrors((p) => ({ ...p, client_email: undefined }));
+                  }}
+                  className={
+                    "pl-9 " +
+                    (errors.client_email
+                      ? "border-red-500 focus-visible:ring-red-500"
+                      : "")
+                  }
+                  aria-invalid={!!errors.client_email}
+                  required
+                  placeholder="votre.email@exemple.com"
+                />
+              </div>
               {errors.client_email && (
-                <p className="text-sm text-red-500 mt-1">
-                  {errors.client_email}
-                </p>
+                <p className="text-sm text-red-500">{errors.client_email}</p>
               )}
             </div>
           </div>
@@ -232,7 +267,6 @@ export default function ContactForm() {
               value={formData.contact_type}
               onValueChange={(value: ContactType) => {
                 handleInputChange("contact_type", value);
-                // Clear order ID error when switching away from existing-order
                 if (value !== "existing-order" && errors.order_request_id) {
                   setErrors((prev) => ({
                     ...prev,
@@ -240,47 +274,69 @@ export default function ContactForm() {
                   }));
                 }
               }}
+              className="grid gap-2 md:grid-cols-2"
             >
-              <div className="flex items-center space-x-2">
+              <label
+                htmlFor="existing-order"
+                className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 hover:bg-accent"
+              >
                 <RadioGroupItem value="existing-order" id="existing-order" />
-                <Label htmlFor="existing-order">J'ai déjà une commande</Label>
-              </div>
-              <div className="flex items-center space-x-2">
+                <div>
+                  <p className="font-medium">J'ai déjà une commande</p>
+                  <p className="text-xs text-muted-foreground">
+                    Suivi, modification, SAV…
+                  </p>
+                </div>
+              </label>
+
+              <label
+                htmlFor="general-contact"
+                className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 hover:bg-accent"
+              >
                 <RadioGroupItem value="general-contact" id="general-contact" />
-                <Label htmlFor="general-contact">
-                  Je souhaite contacter l'entreprise
-                </Label>
-              </div>
+                <div>
+                  <p className="font-medium">
+                    Je souhaite contacter l'entreprise
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Question générale, devis…
+                  </p>
+                </div>
+              </label>
             </RadioGroup>
           </div>
 
           {/* Order ID (conditional) */}
           {formData.contact_type === "existing-order" && (
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="order_request_id">Numéro de commande *</Label>
-              <Input
-                id="order_request_id"
-                type="text"
-                value={formData.order_request_id}
-                onChange={(e) => {
-                  handleInputChange("order_request_id", e.target.value);
-                  if (errors.order_request_id)
-                    setErrors((prev) => ({
-                      ...prev,
-                      order_request_id: undefined,
-                    }));
-                }}
-                className={
-                  errors.order_request_id
-                    ? "border-red-500 focus-visible:ring-red-500"
-                    : ""
-                }
-                aria-invalid={!!errors.order_request_id}
-                required
-                placeholder="Entrez votre numéro de commande"
-              />
+              <div className="relative">
+                <Hash className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60" />
+                <Input
+                  id="order_request_id"
+                  type="text"
+                  value={formData.order_request_id}
+                  onChange={(e) => {
+                    handleInputChange("order_request_id", e.target.value);
+                    if (errors.order_request_id)
+                      setErrors((prev) => ({
+                        ...prev,
+                        order_request_id: undefined,
+                      }));
+                  }}
+                  className={
+                    "pl-9 " +
+                    (errors.order_request_id
+                      ? "border-red-500 focus-visible:ring-red-500"
+                      : "")
+                  }
+                  aria-invalid={!!errors.order_request_id}
+                  required
+                  placeholder="Ex. ABC12345"
+                />
+              </div>
               {errors.order_request_id && (
-                <p className="text-sm text-red-500 mt-1">
+                <p className="text-sm text-red-500">
                   {errors.order_request_id}
                 </p>
               )}
@@ -288,34 +344,52 @@ export default function ContactForm() {
           )}
 
           {/* Message */}
-          <div>
-            <Label htmlFor="message">Message *</Label>
-            <Textarea
-              id="message"
-              value={formData.message}
-              onChange={(e) => {
-                handleInputChange("message", e.target.value);
-                if (errors.message)
-                  setErrors((prev) => ({ ...prev, message: undefined }));
-              }}
-              className={
-                errors.message
-                  ? "border-red-500 focus-visible:ring-red-500"
-                  : ""
-              }
-              aria-invalid={!!errors.message}
-              required
-              placeholder="Décrivez votre demande ou votre question..."
-              rows={4}
-            />
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="message">Message *</Label>
+              <span className="text-xs text-muted-foreground">
+                {messageCount}/1000
+              </span>
+            </div>
+            <div className="relative">
+              <MessageSquare className="pointer-events-none absolute left-3 top-3 h-4 w-4 opacity-60" />
+              <Textarea
+                id="message"
+                value={formData.message}
+                onChange={(e) => {
+                  const val = e.target.value.slice(0, 1000);
+                  setMessageCount(val.length);
+                  handleInputChange("message", val);
+                  if (errors.message)
+                    setErrors((prev) => ({ ...prev, message: undefined }));
+                }}
+                className={
+                  "pl-9 " +
+                  (errors.message
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : "")
+                }
+                aria-invalid={!!errors.message}
+                required
+                placeholder="Décrivez votre demande ou votre question..."
+                rows={5}
+              />
+            </div>
             {errors.message && (
-              <p className="text-sm text-red-500 mt-1">{errors.message}</p>
+              <p className="text-sm text-red-500">{errors.message}</p>
             )}
+            <p className="text-xs text-muted-foreground">
+              En envoyant ce formulaire, vous acceptez que nous utilisions vos
+              informations pour répondre à votre demande. Aucune donnée n'est
+              partagée avec des tiers.
+            </p>
           </div>
 
-          <Button type="submit" disabled={isSubmitting} className="w-full">
-            {isSubmitting ? "Envoi en cours..." : "Envoyer le message"}
-          </Button>
+          <motion.div whileTap={{ scale: 0.98 }}>
+            <Button type="submit" disabled={isSubmitting} className="w-full">
+              {isSubmitting ? "Envoi en cours..." : "Envoyer le message"}
+            </Button>
+          </motion.div>
         </form>
       </CardContent>
     </Card>
