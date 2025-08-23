@@ -7,10 +7,16 @@ import { z } from "zod";
 import { getDb } from "@/db"; // Drizzle client (mysql2)
 import { products, categories } from "@/db/schema"; // <-- adjust if categories is elsewhere
 import { and, asc, desc, eq, like, or, sql, type SQL } from "drizzle-orm";
+import * as schema from "@/db/schema";
 
 /* ===========================
    Shared helpers & types
 =========================== */
+
+export async function getProducts(){
+  const pdts = await getDb()
+  return pdts.select().from(schema.products).orderBy(schema.products.name)
+}
 
 export type ProductCardData = {
   id: string;
@@ -162,7 +168,7 @@ const productSchema = z.object({
   category_id: z.string().min(1, "Category is required"),
 });
 
-export async function getProducts(
+export async function getProductsAdmin(
   page = 1,
   limit = 10,
   search = "",
