@@ -59,7 +59,7 @@ export default function SiteHeader({ categories }: Props) {
 
               <NavigationMenuItem>
                 <NavigationMenuLink asChild>
-                  <Link href="/about" className={linkPill}>
+                  <Link href="/about-us" className={linkPill}>
                     Présentation
                   </Link>
                 </NavigationMenuLink>
@@ -75,7 +75,7 @@ export default function SiteHeader({ categories }: Props) {
                       <li key={cat.categoryId}>
                         <NavigationMenuLink asChild>
                           <Link
-                            href={`/products/c/${cat.categoryId}`}
+                            href={`/c/${cat.categoryId}`}
                             className="block rounded-md px-3 py-2 hover:bg-muted/50 hover:text-emerald-600"
                           >
                             {cat.categoryName}
@@ -99,7 +99,7 @@ export default function SiteHeader({ categories }: Props) {
 
           {/* CTA inside the same pill bar */}
           <Button asChild size="sm" className="ml-1 rounded-full px-4">
-            <Link href="/demande-devis" aria-label="Get a quote">
+            <Link href="/order" aria-label="Get a quote">
               Devis en Ligne
             </Link>
           </Button>

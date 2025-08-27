@@ -5,7 +5,8 @@ import {
   date,
   mysqlEnum,
   index,
-  json
+  json,
+  uniqueIndex
 } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 import { products } from "./products";
@@ -27,7 +28,7 @@ export const orderRequests = mysqlTable(
     orderRequestId: varchar("order_request_id", { length: 36 }).primaryKey(),
     clientName: varchar("client_name", { length: 255 }).notNull(),
     clientEmail: varchar("client_email", { length: 255 }).notNull(),
-    clientPhone: varchar("client_phone", { length: 64 }),
+    clientPhone: varchar("client_phone", { length: 64 }).notNull(),
     message: text("message"),
 
     // ✅ Define the enum inline on the column
@@ -36,11 +37,13 @@ export const orderRequests = mysqlTable(
     // Use `date` if you only need YYYY-MM-DD; use `timestamp` if time is needed
     orderDate: date("order_date").notNull(),
 
-    productId: varchar("product_id", { length: 36 }).notNull(),
+    productId: varchar("product_id", { length: 36 }),
     attachments: json("attachments").$type<Attachment[]>().default([]),
+    orderRef: varchar("order_ref", { length: 16 }).notNull(),
   },
   (t) => ({
     productIdx: index("idx_order_requests_product").on(t.productId),
+    orderRefUx: uniqueIndex("ux_order_requests_order_ref").on(t.orderRef),
   })
 );
 

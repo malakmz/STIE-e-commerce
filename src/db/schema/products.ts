@@ -1,4 +1,4 @@
-import { mysqlTable, varchar, text, json, index } from "drizzle-orm/mysql-core";
+import { mysqlTable, varchar, text, json, index, uniqueIndex } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 import { categories } from "./categories";
 import { reviews } from "./reviews";
@@ -14,9 +14,11 @@ export const products = mysqlTable(
 
     // FK to Category
     categoryId: varchar("category_id", { length: 36 }).notNull(),
+    productRef: varchar("product_ref", { length: 16 }).notNull(),
   },
   (t) => ({
     categoryIdx: index("idx_products_category").on(t.categoryId),
+    productRefUx: uniqueIndex("ux_products_product_ref").on(t.productRef),
   })
 );
 
