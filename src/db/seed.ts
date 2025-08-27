@@ -3,6 +3,7 @@ import "dotenv/config";
 import mysql from "mysql2/promise";
 import { drizzle } from "drizzle-orm/mysql2";
 import { randomUUID } from "crypto";
+import { customAlphabet } from "nanoid";
 import * as schema from "./schema";
 
 const {
@@ -20,12 +21,11 @@ function uid() {
   return randomUUID();
 }
 
-// util: string YYYY-MM-DD pour les colonnes DATE
-function ymd(d = new Date()) {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
+// Short, human-friendly refs like CMD-9X2DT4 / PRD-7M8C3Q
+const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0/O/1/I
+const nano6 = customAlphabet(ALPHABET, 6);
+function makeRef(prefix: string) {
+  return `${prefix}-${nano6()}`;
 }
 
 async function main() {
@@ -56,20 +56,12 @@ async function main() {
   const catHomeId = uid();
 
   await db.insert(categories).values([
-    {
-      categoryId: catElectronicsId,
-      categoryName: "Electronics",
-      categoryImage: [],
-    },
-    { categoryId: catClothingId, categoryName: "Clothing", categoryImage: [] },
-    {
-      categoryId: catHomeId,
-      categoryName: "Home & Kitchen",
-      categoryImage: [],
-    },
+    { categoryId: catElectronicsId, categoryName: "Electronics", categoryImage: [] },
+    { categoryId: catClothingId,   categoryName: "Clothing",    categoryImage: [] },
+    { categoryId: catHomeId,       categoryName: "Home & Kitchen", categoryImage: [] },
   ]);
 
-  // --- Products ---
+  // --- Products (with productRef) ---
   const prodPhoneId = uid();
   const prodShoesId = uid();
   const prodMixerId = uid();
@@ -77,6 +69,7 @@ async function main() {
   await db.insert(products).values([
     {
       productId: prodPhoneId,
+      productRef: makeRef("PRD"),
       name: "Smartphone X",
       description: "A sleek phone with a great camera.",
       image: [],
@@ -84,6 +77,7 @@ async function main() {
     },
     {
       productId: prodShoesId,
+      productRef: makeRef("PRD"),
       name: "Running Shoes",
       description: "Lightweight and comfy.",
       image: [],
@@ -91,6 +85,7 @@ async function main() {
     },
     {
       productId: prodMixerId,
+      productRef: makeRef("PRD"),
       name: "Kitchen Mixer",
       description: "Powerful stand mixer.",
       image: [],
@@ -137,23 +132,26 @@ async function main() {
     },
   ]);
 
-  // --- Order Requests (orderDate est un DATE) ---
+  // --- Order Requests (DATE column accepts JS Date) ---
   const order1Id = uid();
   const order2Id = uid();
 
   await db.insert(orderRequests).values({
-    orderRequestId: order1Id, // Use the correct column name as defined in your schema
+    orderRequestId: order1Id,
+    orderRef: makeRef("CMD"),
     clientName: "Alice",
     clientEmail: "alice@example.com",
     clientPhone: "53968665",
     message: "Please confirm availability.",
     status: "pending",
-    orderDate: new Date(), // Use a Date object for DATE columns
-    productId: prodPhoneId,
+    orderDate: new Date(),
+    productId: prodPhoneId,     // nullable in schema; here we set it
+    attachments: [],            // JSON column default, but explicit is fine
   });
 
   await db.insert(orderRequests).values({
-    orderRequestId: order2Id, // Use the correct column name as defined in your schema
+    orderRequestId: order2Id,
+    orderRef: makeRef("CMD"),
     clientName: "Bob",
     clientEmail: "bob@example.com",
     clientPhone: "53968666",
@@ -161,21 +159,20 @@ async function main() {
     status: "approved",
     orderDate: new Date(),
     productId: prodShoesId,
+    attachments: [],
   });
 
-  // --- Follow-up Requests (FK vers order_request_id est optionnelle) ---
+  // --- Follow-up Requests (FK to order_request_id is optional) ---
   await db.insert(followUpRequests).values([
-    // lié à une commande existante
     {
       followUpRequestId: uid(),
       clientName: "Alice",
       clientPhone: "53968667",
       clientEmail: "alice@example.com",
       message: "Any ETA for shipping?",
-      contactType: "existing-order", // ✅ nouvelle enum
-      orderRequestId: order1Id, // ✅ présent
+      contactType: "existing-order",
+      orderRequestId: order1Id,
     },
-    // un deuxième suivi lié
     {
       followUpRequestId: uid(),
       clientName: "Alice",
@@ -185,51 +182,25 @@ async function main() {
       contactType: "existing-order",
       orderRequestId: order1Id,
     },
-    // contact général (pas de commande)
     {
       followUpRequestId: uid(),
       clientName: "Charlie",
       clientPhone: "53968669",
       clientEmail: "charlie@example.com",
       message: "Do you ship internationally?",
-      contactType: "general-contact", // ✅ pas de commande
-      orderRequestId: null, // ✅ FK nullable
+      contactType: "general-contact",
+      orderRequestId: null,
     },
   ]);
 
+  // --- Partners ---
   await db.insert(partners).values([
-  {
-    partnerId: uid(),
-    name: "Acme Packaging",
-    logo: "/images/partners/acme.svg",     // follows your admins.profileImg pattern
-    website: "https://acme.example.com",
-  },
-  {
-    partnerId: uid(),
-    name: "BoxMania",
-    logo: "/images/partners/boxmania.png",
-    website: "https://boxmania.example.com",
-  },
-  {
-    partnerId: uid(),
-    name: "Hachicha",
-    logo: "/images/partners/boxmania.png",
-    website: "https://boxmania.example.com",
-  },
-  {
-    partnerId: uid(),
-    name: "Boiron",
-    logo: "/images/partners/boxmania.png",
-    website: "https://boxmania.example.com",
-  },
-  {
-    partnerId: uid(),
-    name: "Mania",
-    logo: "/images/partners/boxmania.png",
-    website: "https://boxmania.example.com",
-  },
-]);
-
+    { partnerId: uid(), name: "Acme Packaging", logo: "/images/partners/acme.svg",      website: "https://acme.example.com" },
+    { partnerId: uid(), name: "BoxMania",       logo: "/images/partners/boxmania.png",  website: "https://boxmania.example.com" },
+    { partnerId: uid(), name: "Hachicha",       logo: "/images/partners/boxmania.png",  website: "https://boxmania.example.com" },
+    { partnerId: uid(), name: "Boiron",         logo: "/images/partners/boxmania.png",  website: "https://boxmania.example.com" },
+    { partnerId: uid(), name: "Mania",          logo: "/images/partners/boxmania.png",  website: "https://boxmania.example.com" },
+  ]);
 
   await pool.end();
   console.log("✅ Seed complete");

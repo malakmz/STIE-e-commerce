@@ -6,7 +6,7 @@ export default function HeroSection() {
 return (
 <section className="relative min-h-screen flex items-center justify-center ">
 {/* Conteneur d'arrière-plan avec bords arrondis */}
-<div className="absolute inset-0 top-0 bg-stone-100 rounded-3xl mx-4 shadow-sm transform -translate-y-8 mb-15 " />
+<div className="absolute inset-0 top-0 bg-stone-200 rounded-3xl mx-4 shadow-sm transform -translate-y-8 mb-15 " />
 
 
 <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 pt-10">
@@ -29,10 +29,10 @@ la qualité et la fiabilité que votre entreprise mérite.
 
 <div className="flex flex-col sm:flex-row gap-4">
 <Button asChild size="lg" className="rounded-full px-8">
-<Link href="/quote">Obtenir un devis</Link>
+<Link href="/order">Obtenir un devis</Link>
 </Button>
-<Button asChild variant="outline" size="lg" className="rounded-full px-8 bg-transparent hover:bg-muted hover:text-emerald-600 focus:bg-muted focus:text-emerald-600">
-<Link href="/about">En savoir plus</Link>
+<Button asChild variant="outline" size="lg" className="rounded-full px-8 bg-neutral-50/60 hover:bg-muted hover:text-emerald-600 focus:bg-muted focus:text-emerald-600">
+<Link href="/about-us">En savoir plus</Link>
 </Button>
 </div>
 </div>

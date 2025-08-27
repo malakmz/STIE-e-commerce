@@ -61,7 +61,7 @@ export default function CompanySection() {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Button asChild size="lg" className="rounded-full px-8">
-                <Link href="/about">En savoir plus sur nous</Link>
+                <Link href="/about-us">En savoir plus sur nous</Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="rounded-full px-8 bg-transparent">
                 <Link href="/contact">Nous contacter</Link>
