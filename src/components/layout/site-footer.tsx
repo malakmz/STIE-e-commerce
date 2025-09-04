@@ -68,15 +68,31 @@ export default function SiteFooter({ categories }: Props) {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4" />
-                <Link className="hover:text-foreground" href="/">
+                <a
+                  className="text-emerald-800/80 hover:text-emerald-900 hover:underline"
+                  href="mailto:contact.stie@gmail.com"
+                >
                   contact.stie@gmail.com
-                </Link>
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
-                <Link className="hover:text-foreground" href="/">
-                  +216 97 385 860 <br /> +216 22 074 073
-                </Link>
+                <div>
+                <p className="font-medium text-emerald-900">Téléphone</p>
+                <a
+                  className="text-emerald-800/80 hover:text-emerald-900 hover:underline"
+                  href="tel:+21697385860"
+                >
+                  +216 97 385 860
+                </a>
+                <br/>
+                <a
+                  className="text-emerald-800/80 hover:text-emerald-900 hover:underline"
+                  href="tel:+21622074073"
+                >
+                  +216 22 074 073
+                </a>
+              </div>
               </li>
             </ul>
           </div>
