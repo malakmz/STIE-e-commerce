@@ -20,6 +20,20 @@ const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RX = /^[0-9+()[\]\s.-]{6,}$/;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
+function makeTelHref(phone: string, defaultCountryCode = "+216") {
+  // normalize to E.164-ish: +<country><nsn>
+  let s = (phone || "").trim();
+  s = s.replace(/\s+/g, "").replace(/[()\-\.]/g, "");
+  if (s.startsWith("00")) s = "+" + s.slice(2);
+  if (!s.startsWith("+")) {
+    s = s.replace(/^0+/, "");
+    s = defaultCountryCode + s;
+  }
+  // keep only leading + and digits
+  const cleaned = "+" + s.replace(/^\++/, "").replace(/[^\d]/g, "");
+  return cleaned;
+}
+
 function validateServer(input: {
   clientName: string;
   clientEmail: string;
@@ -50,7 +64,7 @@ export async function POST(request: NextRequest) {
     const message = String(form.get("message") ?? "");
     const productId = (form.get("productId") as string) || null;
     const productNameFromForm = (form.get("productName") as string) || null;
-
+    const telHref = makeTelHref(clientPhone);
     // Validate fields + files
     const fieldErrors = validateServer({ clientName, clientEmail, clientPhone, message, productId });
     for (const [key, value] of form.entries()) {
@@ -145,7 +159,7 @@ export async function POST(request: NextRequest) {
       <div style="background:${bg};padding:24px 12px;">
         <div style="max-width:640px;margin:0 auto;background:${card};border:1px solid ${divider};border-radius:14px;overflow:hidden;font-family:Inter,Arial,sans-serif;color:${text}">
           <div style="background:linear-gradient(90deg, ${brand}, ${brandDark});padding:18px 22px;">
-            <h1 style="margin:0;font-size:18px;line-height:1.3;color:#fff;">Imprimerie & Emballage</h1>
+            <h1 style="margin:0;font-size:18px;line-height:1.3;color:#fff;">Impression & Emballage</h1>
           </div>
           <div style="padding:24px 22px">
     `;
@@ -185,7 +199,7 @@ export async function POST(request: NextRequest) {
           [
             metaRow("Nom", clientName),
             metaRow("Email", clientEmail),
-            metaRow("Téléphone", clientPhone),
+            metaRow("Téléphone", `<a href="tel:${telHref}" style="color:${brandDark};text-decoration:none">${clientPhone}</a>`),
           ].join("")
         )}
         ${

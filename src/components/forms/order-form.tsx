@@ -245,7 +245,7 @@ export function OrderForm({ preSelectedProduct }: OrderFormProps) {
                     type="tel"
                     value={formData.clientPhone}
                     onChange={(e) => handleInputChange("clientPhone", e.target.value)}
-                    placeholder="+216 xx xxx xxx"
+                    placeholder="Ex. +216 12 345 678"
                     aria-invalid={!!errors.clientPhone}
                     aria-describedby={errors.clientPhone ? "err-phone" : undefined}
                     className={errors.clientPhone ? "border-red-500 focus-visible:ring-red-500" : "focus-visible:ring-emerald-500"}
