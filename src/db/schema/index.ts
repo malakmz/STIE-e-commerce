@@ -6,3 +6,4 @@ export * from "./orderRequests";
 export * from "./followUpRequests";
 export * from "./services";
 export * from "./partners";
+export * from "./analytics";

@@ -1,33 +1,50 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
+@plugin "tailwindcss-animate";
 
 :root {
-  --background: oklch(1 0 0); /* White background */
-  --foreground: oklch(0.35 0 0); /* Slate gray text */
-  --card: oklch(1 0 0); /* White card background */
-  --card-foreground: oklch(0.35 0 0); /* Slate gray card text */
-  --popover: oklch(1 0 0); /* White popover background */
-  --popover-foreground: oklch(0.35 0 0); /* Slate gray popover text */
-  --primary: oklch(0.45 0.15 160); /* Emerald-600 primary color */
-  --primary-foreground: oklch(1 0 0); /* White text on primary */
-  --secondary: oklch(0.55 0.15 160); /* Emerald accent color */
-  --secondary-foreground: oklch(1 0 0); /* White text on secondary */
-  --muted: oklch(0.96 0 0); /* Light gray muted background */
-  --muted-foreground: oklch(0.35 0 0); /* Slate gray muted text */
-  --accent: oklch(0.55 0.15 160); /* Emerald accent color */
-  --accent-foreground: oklch(1 0 0); /* White text on accent */
+  --font-sans: var(--font-dm-sans);
+}
+html {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* optional body rules */
+body {
+  transition: opacity ease-in 0.2s;
+}
+body[unresolved] {
+  opacity: 0;
+  display: block;
+}
+
+/* ---------------------- */
+/*  Theme variables        */
+/* ---------------------- */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.35 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.35 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.35 0 0);
+  --primary: oklch(0.45 0.15 160);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.55 0.15 160);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.35 0 0);
+  --accent: oklch(0.55 0.15 160);
+  --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.92 0 0); /* Light border */
-  --input: oklch(1 0 0); /* White input background */
-  --ring: oklch(0.45 0.15 160 / 0.5); /* Primary color focus ring */
-  --chart-1: oklch(0.45 0.15 160); /* Primary emerald */
-  --chart-2: oklch(0.55 0.15 160); /* Secondary emerald */
-  --chart-3: oklch(0.6 0.2 50); /* Orange accent */
-  --chart-4: oklch(0.5 0.15 200); /* Blue accent */
-  --chart-5: oklch(0.35 0 0); /* Slate gray */
+  --border: oklch(0.92 0 0);
+  --input: oklch(1 0 0);
+  --ring: oklch(0.45 0.15 160 / 0.5);
+  --chart-1: oklch(0.45 0.15 160);
+  --chart-2: oklch(0.55 0.15 160);
+  --chart-3: oklch(0.6 0.2 50);
+  --chart-4: oklch(0.5 0.15 200);
+  --chart-5: oklch(0.35 0 0);
   --radius: 0.625rem;
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.35 0 0);
@@ -39,6 +56,9 @@
   --sidebar-ring: oklch(0.45 0.15 160 / 0.5);
 }
 
+/* ---------------------- */
+/*  Dark mode overrides    */
+/* ---------------------- */
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -74,6 +94,9 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* ---------------------- */
+/*  Theme & layers         */
+/* ---------------------- */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -113,6 +136,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ---------------------- */
+/*  Base & utilities       */
+/* ---------------------- */
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -2,10 +2,12 @@
 import type React from "react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth"; // <- ensure correct path
+import { authOptions } from "@/lib/auth";
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { AdminTopbar } from "@/components/admin/topbar";
-import { AuthProvider } from "@/components/admin/auth-provider"; // optional but handy
+import { AuthProvider } from "@/components/admin/auth-provider";
+import { Analytics } from "@vercel/analytics/react"; // ✅ Vercel Analytics
+import { PageViewTracker } from "@/components/analytics/pageview-tracker";
 
 export default async function AdminLayout({
   children,
@@ -14,7 +16,6 @@ export default async function AdminLayout({
 }) {
   const session = await getServerSession(authOptions);
 
-  // If you also have middleware guarding /admin/*, this is a safe fallback.
   if (!session || (session.user as any)?.role !== "admin") {
     redirect("/login");
   }
@@ -23,10 +24,13 @@ export default async function AdminLayout({
     <div className="flex h-screen bg-gray-50">
       <AdminSidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Pass the server session down so client components avoid an extra fetch */}
         <AuthProvider session={session}>
           <AdminTopbar user={session.user as any} />
           <main className="flex-1 overflow-y-auto p-6">{children}</main>
+
+          {/* Track page views for the admin area only */}
+          <Analytics />
+          <PageViewTracker />
         </AuthProvider>
       </div>
     </div>

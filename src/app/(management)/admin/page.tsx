@@ -1,3 +1,9 @@
+// app/admin/page.tsx
+import { getDb } from "@/db";
+import * as schema from "@/db/schema";
+import { count, desc, eq } from "drizzle-orm";
+import Link from "next/link";
+
 import {
   Card,
   CardContent,
@@ -12,136 +18,206 @@ import {
   Star,
   ClipboardList,
   MessageSquare,
+  ArrowRight,
 } from "lucide-react";
 
-const stats = [
-  {
-    name: "Services",
-    value: "12",
-    icon: Package,
-    description: "Active services",
-  },
-  {
-    name: "Products",
-    value: "48",
-    icon: ShoppingBag,
-    description: "Products in catalog",
-  },
-  {
-    name: "Categories",
-    value: "8",
-    icon: FolderOpen,
-    description: "Product categories",
-  },
-  {
-    name: "Reviews",
-    value: "156",
-    icon: Star,
-    description: "Customer reviews",
-  },
-  {
-    name: "Order Requests",
-    value: "23",
-    icon: ClipboardList,
-    description: "Pending orders",
-  },
-  {
-    name: "Follow-ups",
-    value: "7",
-    icon: MessageSquare,
-    description: "New follow-ups",
-  },
-];
+import AnalyticsSection from "@/components/analytics/analytics-section";
 
-export default function AdminDashboard() {
+
+// tiny helper – MySQL COUNT() sometimes comes back as string/BigInt
+const n = (x: any) => Number(x ?? 0);
+
+export default async function AdminDashboard() {
+  const db = await getDb();
+
+  // ---- Stats (in parallel) ----
+  const [
+    servicesCnt,
+    productsCnt,
+    categoriesCnt,
+    reviewsCnt,
+    pendingOrdersCnt,
+    followUpsCnt,
+  ] = await Promise.all([
+    db.select({ v: count() }).from(schema.services),
+    db.select({ v: count() }).from(schema.products),
+    db.select({ v: count() }).from(schema.categories),
+    db.select({ v: count() }).from(schema.reviews),
+    db
+      .select({ v: count() })
+      .from(schema.orderRequests)
+      .where(eq(schema.orderRequests.status, "pending")),
+    db.select({ v: count() }).from(schema.followUpRequests),
+  ]);
+
+  // ---- Recent orders (latest 5) ----
+  const recentOrders = await db
+    .select({
+      ref: schema.orderRequests.orderRef,
+      client: schema.orderRequests.clientName,
+      status: schema.orderRequests.status,
+      date: schema.orderRequests.orderDate,
+    })
+    .from(schema.orderRequests)
+    .orderBy(desc(schema.orderRequests.orderDate))
+    .limit(5);
+
+  const stats = [
+    {
+      name: "Services",
+      value: n(servicesCnt[0]?.v),
+      icon: Package,
+      desc: "Services actifs",
+      href: "/admin/services",
+    },
+    {
+      name: "Produits",
+      value: n(productsCnt[0]?.v),
+      icon: ShoppingBag,
+      desc: "Produits au catalogue",
+      href: "/admin/products",
+    },
+    {
+      name: "Catégories",
+      value: n(categoriesCnt[0]?.v),
+      icon: FolderOpen,
+      desc: "Catégories de produits",
+      href: "/admin/categories",
+    },
+    {
+      name: "Avis",
+      value: n(reviewsCnt[0]?.v),
+      icon: Star,
+      desc: "Avis clients",
+      href: "/admin/reviews",
+    },
+    {
+      name: "Commandes",
+      value: n(pendingOrdersCnt[0]?.v),
+      icon: ClipboardList,
+      desc: "En attente",
+      href: "/admin/orders",
+    },
+    {
+      name: "Suivis",
+      value: n(followUpsCnt[0]?.v),
+      icon: MessageSquare,
+      desc: "Demandes de suivi",
+      href: "/admin/follow-ups",
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
-        <p className="text-gray-600">Welcome to your admin dashboard</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {stats.map((stat) => (
-          <Card key={stat.name}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.name}</CardTitle>
-              <stat.icon className="h-4 w-4 text-muted-foreground" />
+    <div className="space-y-8">
+      {/* Stat tiles */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {stats.map((s) => (
+          <Card
+            key={s.name}
+            className="transition-shadow hover:shadow-md border-emerald-200/50"
+          >
+            <CardHeader className="pb-2">
+              <div className="flex items-start justify-between">
+                <CardTitle className="text-sm font-medium text-emerald-900/80">
+                  {s.name}
+                </CardTitle>
+                <div className="h-9 w-9 rounded-full bg-emerald-50 text-emerald-700 grid place-items-center ring-1 ring-emerald-100">
+                  <s.icon className="h-5 w-5" />
+                </div>
+              </div>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">
-                {stat.description}
-              </p>
+            <CardContent className="pt-0">
+              <div className="text-3xl font-semibold text-emerald-900">
+                {s.value.toLocaleString()}
+              </div>
+              <p className="text-xs text-emerald-800/70">{s.desc}</p>
+
+              <Link
+                href={s.href}
+                className="mt-3 inline-flex items-center gap-1 text-sm text-emerald-700 hover:text-emerald-800"
+              >
+                Gérer <ArrowRight className="h-4 w-4" />
+              </Link>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
+      {/* 🔥 Site analytics (cards + charts) */}
+      <AnalyticsSection />
+
+      {/* Two columns */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Recent activity (orders) */}
+        <Card className="border-emerald-200/50">
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
+            <CardTitle className="text-emerald-900">Activité récente</CardTitle>
             <CardDescription>
-              Latest updates across your platform
+              Dernières demandes de devis reçues
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center space-x-4">
-                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium">New product added</p>
-                  <p className="text-xs text-gray-500">2 hours ago</p>
-                </div>
-              </div>
-              <div className="flex items-center space-x-4">
-                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium">Order request approved</p>
-                  <p className="text-xs text-gray-500">4 hours ago</p>
-                </div>
-              </div>
-              <div className="flex items-center space-x-4">
-                <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium">New review received</p>
-                  <p className="text-xs text-gray-500">6 hours ago</p>
-                </div>
-              </div>
-            </div>
+            {recentOrders.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Aucune commande pour le moment.
+              </p>
+            ) : (
+              <ul className="divide-y rounded-md border">
+                {recentOrders.map((o, i) => (
+                  <li key={i} className="p-4 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-sm">
+                        {o.client} <span className="text-muted-foreground">— {o.ref}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(o.date as unknown as string).toLocaleDateString("fr-FR")}
+                      </p>
+                    </div>
+                    <span
+                      className={[
+                        "inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ring-1",
+                        o.status === "pending" && "bg-yellow-50 text-yellow-800 ring-yellow-200",
+                        o.status === "approved" && "bg-emerald-50 text-emerald-800 ring-emerald-200",
+                        o.status === "rejected" && "bg-rose-50 text-rose-800 ring-rose-200",
+                        o.status === "fulfilled" && "bg-sky-50 text-sky-800 ring-sky-200",
+                        o.status === "cancelled" && "bg-zinc-50 text-zinc-700 ring-zinc-200",
+                      ].filter(Boolean).join(" ")}
+                    >
+                      {o.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
 
-        <Card>
+        {/* Quick actions */}
+        <Card className="border-emerald-200/50">
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Common management tasks</CardDescription>
+            <CardTitle className="text-emerald-900">Actions rapides</CardTitle>
+            <CardDescription>Gérez plus vite vos contenus</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              <button className="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
-                <p className="font-medium">Add New Product</p>
-                <p className="text-sm text-gray-500">
-                  Create a new product listing
-                </p>
-              </button>
-              <button className="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
-                <p className="font-medium">Review Orders</p>
-                <p className="text-sm text-gray-500">
-                  Check pending order requests
-                </p>
-              </button>
-              <button className="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
-                <p className="font-medium">Manage Categories</p>
-                <p className="text-sm text-gray-500">
-                  Organize product categories
-                </p>
-              </button>
-            </div>
+          <CardContent className="space-y-2">
+            <Action href="/admin/products/new" title="Ajouter un produit" sub="Créer une nouvelle fiche produit" />
+            <Action href="/admin/orders" title="Revoir les commandes" sub="Vérifier les demandes en attente" />
+            <Action href="/admin/categories" title="Gérer les catégories" sub="Organiser votre catalogue" />
           </CardContent>
         </Card>
       </div>
     </div>
+  );
+}
+
+// Small action row component
+function Action({ href, title, sub }: { href: string; title: string; sub: string }) {
+  return (
+    <Link
+      href={href}
+      className="block rounded-lg border p-3 hover:bg-emerald-50/40 transition-colors"
+    >
+      <p className="font-medium text-emerald-900">{title}</p>
+      <p className="text-sm text-emerald-800/70">{sub}</p>
+    </Link>
   );
 }

@@ -34,7 +34,8 @@
     "next-env.d.ts",
     "src/**/*",
     ".next/types/**/*.ts",
-    "drizzle.config.ts"
+    "drizzle.config.ts",
+    "css.d.ts"
   ],
   "exclude": [
     "node_modules"

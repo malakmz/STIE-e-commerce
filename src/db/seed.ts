@@ -117,7 +117,7 @@ async function main() {
       adminId: uid(),
       username: "admin",
       email: "admin@example.com",
-      password: "hashed-password-here",
+      password: "$2b$12$2wlCGh8XCkGBMnRK0T/RGO9MfYoA/5yHjhLTCijm31gHBckquTKnC",
       profileImg: [],
     },
   ]);
