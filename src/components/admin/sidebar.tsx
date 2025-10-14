@@ -1,4 +1,7 @@
+// components/admin/admin-sidebar.tsx
 "use client";
+
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -13,83 +16,84 @@ import {
 } from "lucide-react";
 
 const navigation = [
-  {
-    name: "Dashboard",
-    href: "/admin",
-    icon: LayoutDashboard,
-  },
-  {
-    name: "Services",
-    href: "/admin/services",
-    icon: Package,
-  },
-  {
-    name: "Products",
-    href: "/admin/products",
-    icon: ShoppingBag,
-  },
-  {
-    name: "Categories",
-    href: "/admin/categories",
-    icon: FolderOpen,
-  },
-  {
-    name: "Reviews",
-    href: "/admin/reviews",
-    icon: Star,
-  },
-  {
-    name: "Order Requests",
-    href: "/admin/order-requests",
-    icon: ClipboardList,
-  },
-  {
-    name: "Follow-up Requests",
-    href: "/admin/follow-up-requests",
-    icon: MessageSquare,
-  },
+  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { name: "Services", href: "/admin/services", icon: Package },
+  { name: "Products", href: "/admin/products", icon: ShoppingBag },
+  { name: "Categories", href: "/admin/categories", icon: FolderOpen },
+  { name: "Reviews", href: "/admin/reviews", icon: Star },
+  { name: "Order Requests", href: "/admin/order-requests", icon: ClipboardList },
+  { name: "Follow-up Requests", href: "/admin/follow-up-requests", icon: MessageSquare },
 ];
 
-export function AdminSidebar() {
+interface SidebarBrand {
+  title?: string;       // e.g. "STIE Dashboard"
+  logoUrl?: string;     // e.g. "/logo.svg"
+  href?: string;        // where the brand link points to
+}
+
+export function AdminSidebar({
+  brand = { title: "STIE Dashboard", logoUrl: "/logo.svg", href: "/admin" },
+}: { brand?: SidebarBrand }) {
   const pathname = usePathname();
 
   return (
-    <div className="w-64 bg-white shadow-sm border-r border-gray-200">
-      <div className="p-6">
-        <h1 className="text-xl font-semibold text-gray-900">Admin Dashboard</h1>
-      </div>
-      <nav className="mt-6">
-        <div className="px-3">
+    <aside className="w-64 border-r bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+      {/* Brand header */}
+      <Link
+        href={brand.href ?? "/admin"}
+        className="flex items-center gap-3 border-b px-5 py-4"
+      >
+        {brand.logoUrl ? (
+          <Image
+            src={brand.logoUrl}
+            alt={brand.title ?? "Logo"}
+            width={28}
+            height={28}
+            className="rounded-md ring-1 ring-emerald-100"
+            priority
+          />
+        ) : (
+          <div className="grid h-7 w-7 place-items-center rounded-md bg-emerald-600 text-white">
+            {(brand.title ?? "S").charAt(0).toUpperCase()}
+          </div>
+        )}
+        <span className="truncate text-sm font-semibold text-slate-900">
+          {brand.title ?? "Dashboard"}
+        </span>
+      </Link>
+
+      {/* Nav */}
+      <nav className="px-3 pb-4 pt-3">
+        <div className="space-y-1.5">
           {navigation.map((item) => {
             const isActive =
               pathname === item.href ||
               (item.href !== "/admin" && pathname.startsWith(item.href));
-
             return (
               <Link
                 key={item.name}
                 href={item.href}
                 className={cn(
-                  "group flex items-center px-3 py-2 text-sm font-medium rounded-md mb-1 transition-colors",
+                  "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-blue-50 text-blue-700 border-r-2 border-blue-700"
-                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                    ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 )}
               >
                 <item.icon
                   className={cn(
-                    "mr-3 h-5 w-5 flex-shrink-0",
+                    "h-5 w-5",
                     isActive
-                      ? "text-blue-500"
-                      : "text-gray-400 group-hover:text-gray-500"
+                      ? "text-emerald-600"
+                      : "text-slate-400 group-hover:text-slate-600"
                   )}
                 />
-                {item.name}
+                <span className="truncate">{item.name}</span>
               </Link>
             );
           })}
         </div>
       </nav>
-    </div>
+    </aside>
   );
 }
