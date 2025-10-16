@@ -119,9 +119,9 @@ export function ReviewsDataTable({
     setIsDeleting(true);
     try {
       await deleteReview(id);
-      toast.success("Review deleted successfully");
+      toast.success("Avis supprimé avec succès");
     } catch (error) {
-      toast.error("Failed to delete review");
+      toast.error("Échec de la suppression de l'avis");
     } finally {
       setIsDeleting(false);
     }
@@ -132,9 +132,9 @@ export function ReviewsDataTable({
     try {
       await deleteReviews(selectedReviews);
       setSelectedReviews([]);
-      toast.success(`${selectedReviews.length} reviews deleted successfully`);
+      toast.success(`${selectedReviews.length} avis supprimés avec succès`);
     } catch (error) {
-      toast.error("Failed to delete reviews");
+      toast.error("Échec de la suppression des avis");
     } finally {
       setIsDeleting(false);
     }
@@ -145,7 +145,7 @@ export function ReviewsDataTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Input
-            placeholder="Search reviews..."
+            placeholder="Rechercher des avis..."
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -156,10 +156,10 @@ export function ReviewsDataTable({
           </Button>
           <Select value={selectedProduct} onValueChange={handleProductFilter}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="Filter by product" />
+              <SelectValue placeholder="Filtrer par produit" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Products</SelectItem>
+              <SelectItem value="all">Tous les Produits</SelectItem>
               {products.map((product) => (
                 <SelectItem key={product.product_id} value={product.product_id}>
                   {product.name}
@@ -172,12 +172,12 @@ export function ReviewsDataTable({
               <SelectValue placeholder="Stars" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Stars</SelectItem>
-              <SelectItem value="5">5 Stars</SelectItem>
-              <SelectItem value="4">4 Stars</SelectItem>
-              <SelectItem value="3">3 Stars</SelectItem>
-              <SelectItem value="2">2 Stars</SelectItem>
-              <SelectItem value="1">1 Star</SelectItem>
+              <SelectItem value="all">Toutes Etoiles</SelectItem>
+              <SelectItem value="5">5 Etoiles</SelectItem>
+              <SelectItem value="4">4 Etoiles</SelectItem>
+              <SelectItem value="3">3 Etoiles</SelectItem>
+              <SelectItem value="2">2 Etoiles</SelectItem>
+              <SelectItem value="1">1 Etoiles</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -187,21 +187,21 @@ export function ReviewsDataTable({
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm" disabled={isDeleting}>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete Selected ({selectedReviews.length})
+                Supprimer la sélection ({selectedReviews.length})
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Reviews</AlertDialogTitle>
+                <AlertDialogTitle>Supprimer Avis</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to delete {selectedReviews.length}{" "}
-                  selected reviews? This action cannot be undone.
+                  Etes-vous sûr de vouloir supprimer {selectedReviews.length}{" "}
+                  les avis sélectionnés ? Cette action est irréversible.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
                 <AlertDialogAction onClick={handleBulkDelete}>
-                  Delete
+                  Supprimer
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -228,7 +228,7 @@ export function ReviewsDataTable({
                   onClick={() => handleSort("nbStars")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Rating
+                  Evaluation
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -238,11 +238,11 @@ export function ReviewsDataTable({
                   onClick={() => handleSort("product_name")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Product
+                  Produit
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
-              <TableHead>Comment</TableHead>
+              <TableHead>Commentaire</TableHead>
               <TableHead>Images</TableHead>
               <TableHead className="w-24">Actions</TableHead>
             </TableRow>
@@ -254,7 +254,7 @@ export function ReviewsDataTable({
                   colSpan={6}
                   className="text-center py-8 text-muted-foreground"
                 >
-                  No reviews found
+                  Aucun avis trouvé
                 </TableCell>
               </TableRow>
             ) : (
@@ -284,7 +284,9 @@ export function ReviewsDataTable({
                           : review.comment}
                       </span>
                     ) : (
-                      <span className="text-sm text-gray-400">No comment</span>
+                      <span className="text-sm text-gray-400">
+                        Pas de commentaires
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -293,7 +295,9 @@ export function ReviewsDataTable({
                         {review.image.length} images
                       </Badge>
                     ) : (
-                      <span className="text-sm text-gray-400">No images</span>
+                      <span className="text-sm text-gray-400">
+                        Pas d'images
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -315,10 +319,10 @@ export function ReviewsDataTable({
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Review</AlertDialogTitle>
+                            <AlertDialogTitle>Supprimer Avis</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to delete this review? This
-                              action cannot be undone.
+                              Êtes-vous sûr de vouloir supprimer cet avis ?
+                              Cette action est irréversible.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -328,7 +332,7 @@ export function ReviewsDataTable({
                                 handleDeleteReview(review.reviewId)
                               }
                             >
-                              Delete
+                              Supprimer
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -345,8 +349,8 @@ export function ReviewsDataTable({
       {pages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            Showing {(currentPage - 1) * 10 + 1} to{" "}
-            {Math.min(currentPage * 10, total)} of {total} reviews
+            Affichage {(currentPage - 1) * 10 + 1} à{" "}
+            {Math.min(currentPage * 10, total)} sur {total} avis
           </p>
           <div className="flex items-center space-x-2">
             <Button
@@ -358,10 +362,10 @@ export function ReviewsDataTable({
               disabled={currentPage <= 1}
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              Précédent
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {pages}
+              Page {currentPage} sur {pages}
             </span>
             <Button
               variant="outline"
@@ -371,7 +375,7 @@ export function ReviewsDataTable({
               }
               disabled={currentPage >= pages}
             >
-              Next
+              Suivant
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

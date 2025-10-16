@@ -115,7 +115,7 @@ export function OrderRequestsDataTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Input
-            placeholder="Search order requests..."
+            placeholder="Rechercher des demandes de commande..."
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -126,22 +126,22 @@ export function OrderRequestsDataTable({
           </Button>
           <Select value={selectedStatus} onValueChange={handleStatusFilter}>
             <SelectTrigger className="w-40">
-              <SelectValue placeholder="Filter by status" />
+              <SelectValue placeholder="Filtrer par statut" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="approved">Approved</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-              <SelectItem value="fulfilled">Fulfilled</SelectItem>
+              <SelectItem value="all">Tous les statuts</SelectItem>
+              <SelectItem value="pending">En attente</SelectItem>
+              <SelectItem value="approved">Approuvée</SelectItem>
+              <SelectItem value="rejected">Rejetée</SelectItem>
+              <SelectItem value="fulfilled">Exécutée</SelectItem>
             </SelectContent>
           </Select>
           <Select value={selectedProduct} onValueChange={handleProductFilter}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="Filter by product" />
+              <SelectValue placeholder="Filtrer par produit" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Products</SelectItem>
+              <SelectItem value="all">Tous les produits</SelectItem>
               {products.map((product) => (
                 <SelectItem key={product.product_id} value={product.product_id}>
                   {product.name}
@@ -172,7 +172,7 @@ export function OrderRequestsDataTable({
                   onClick={() => handleSort("product_name")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Product
+                  Produit
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -182,7 +182,7 @@ export function OrderRequestsDataTable({
                   onClick={() => handleSort("status")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Status
+                  Statut
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -192,7 +192,7 @@ export function OrderRequestsDataTable({
                   onClick={() => handleSort("order_date")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Order Date
+                  Date de commande
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -206,7 +206,7 @@ export function OrderRequestsDataTable({
                   colSpan={5}
                   className="text-center py-8 text-muted-foreground"
                 >
-                  No order requests found
+                  Aucune demande de commande trouvée
                 </TableCell>
               </TableRow>
             ) : (
@@ -224,7 +224,7 @@ export function OrderRequestsDataTable({
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline">
-                      {orderRequest.productName || "Unknown Product"}
+                      {orderRequest.productName || "Produit inconnu"}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -250,7 +250,9 @@ export function OrderRequestsDataTable({
                       </SheetTrigger>
                       <SheetContent className="w-[600px] sm:w-[540px]">
                         <SheetHeader>
-                          <SheetTitle>Order Request Details</SheetTitle>
+                          <SheetTitle>
+                            Détails de la demande de commande
+                          </SheetTitle>
                         </SheetHeader>
                         {selectedOrderRequest && (
                           <OrderRequestDetail
@@ -270,8 +272,8 @@ export function OrderRequestsDataTable({
       {pages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            Showing {(currentPage - 1) * 10 + 1} to{" "}
-            {Math.min(currentPage * 10, total)} of {total} order requests
+            Affichage de {(currentPage - 1) * 10 + 1} à{" "}
+            {Math.min(currentPage * 10, total)} sur {total} demandes de commande
           </p>
           <div className="flex items-center space-x-2">
             <Button
@@ -283,10 +285,10 @@ export function OrderRequestsDataTable({
               disabled={currentPage <= 1}
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              Précédent
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {pages}
+              Page {currentPage} sur {pages}
             </span>
             <Button
               variant="outline"
@@ -296,7 +298,7 @@ export function OrderRequestsDataTable({
               }
               disabled={currentPage >= pages}
             >
-              Next
+              Suivant
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

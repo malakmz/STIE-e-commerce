@@ -5,13 +5,15 @@ export default function NewServicePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Add New Service</h1>
-        <p className="text-gray-600">Create a new service offering</p>
+        <h1 className="text-2xl font-bold text-gray-900">
+          Ajouter un nouveau service
+        </h1>
+        <p className="text-gray-600">Créer une nouvelle offre de services</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Service Details</CardTitle>
+          <CardTitle>Détails du Service</CardTitle>
         </CardHeader>
         <CardContent>
           <ServiceForm />

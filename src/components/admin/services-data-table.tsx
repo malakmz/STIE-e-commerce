@@ -143,21 +143,21 @@ export function ServicesDataTable({
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm" disabled={isDeleting}>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete Selected ({selectedServices.length})
+                Supprimer la sélection ({selectedServices.length})
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Services</AlertDialogTitle>
+                <AlertDialogTitle>Supprimer des services</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to delete {selectedServices.length}{" "}
-                  selected services? This action cannot be undone.
+                  Êtes-vous sûr de vouloir supprimer {selectedServices.length}{" "}
+                  les services sélectionnés ? Cette action est irréversible.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
                 <AlertDialogAction onClick={handleBulkDelete}>
-                  Delete
+                  Supprimer
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -184,7 +184,7 @@ export function ServicesDataTable({
                   onClick={() => handleSort("name")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Name
+                  Nom
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -200,7 +200,7 @@ export function ServicesDataTable({
                   colSpan={5}
                   className="text-center py-8 text-muted-foreground"
                 >
-                  No services found
+                  Aucun service trouvé
                 </TableCell>
               </TableRow>
             ) : (
@@ -227,7 +227,7 @@ export function ServicesDataTable({
                       </span>
                     ) : (
                       <span className="text-sm text-gray-400">
-                        No description
+                        Pas de description
                       </span>
                     )}
                   </TableCell>
@@ -237,14 +237,14 @@ export function ServicesDataTable({
                         {service.image.length} images
                       </Badge>
                     ) : (
-                      <span className="text-sm text-gray-400">No images</span>
+                      <span className="text-sm text-gray-400">
+                        Pas d'images
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-2">
-                      <Link
-                        href={`/admin/services/${service.service_id}`}
-                      >
+                      <Link href={`/admin/services/${service.service_id}`}>
                         <Button variant="ghost" size="sm">
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -261,20 +261,22 @@ export function ServicesDataTable({
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Service</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              Supprimer le Service
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to delete "{service.name}"?
-                              This action cannot be undone.
+                              Etes-vous sûr de vouloir supprimer "{service.name}
+                              "? Cette action est irréversible.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>Annuler</AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() =>
                                 handleDeleteService(service.service_id)
                               }
                             >
-                              Delete
+                              Supprimer
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -304,10 +306,10 @@ export function ServicesDataTable({
               disabled={currentPage <= 1}
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              Précédent
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {pages}
+              Page {currentPage} sur {pages}
             </span>
             <Button
               variant="outline"
@@ -317,7 +319,7 @@ export function ServicesDataTable({
               }
               disabled={currentPage >= pages}
             >
-              Next
+              Suivant
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

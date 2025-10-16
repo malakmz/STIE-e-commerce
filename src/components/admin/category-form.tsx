@@ -19,9 +19,9 @@ import { ImageUrlEditor } from "@/components/ui/image-url-editor";
 const categorySchema = z.object({
   category_name: z
     .string()
-    .min(1, "Category name is required")
-    .max(255, "Name too long"),
-  category_image: z.array(z.string().url("Invalid URL")).optional(),
+    .min(1, "Le nom de la catégorie est requis")
+    .max(255, "Nom trop long"),
+  category_image: z.array(z.string().url("URL invalide")).optional(),
 });
 
 type CategoryFormData = z.infer<typeof categorySchema>;
@@ -43,8 +43,8 @@ export function CategoryForm({ category }: CategoryFormProps) {
   } = useForm<CategoryFormData>({
     resolver: zodResolver(categorySchema),
     defaultValues: {
-      category_name: category?.category_name || "",
-      category_image: category?.category_image || [],
+      category_name: category?.categoryName || "",
+      category_image: category?.categoryImage || [],
     },
   });
 
@@ -61,17 +61,19 @@ export function CategoryForm({ category }: CategoryFormProps) {
       );
 
       if (category) {
-        await updateCategory(category.category_id, formData);
-        toast.success("Category updated successfully");
+        await updateCategory(category.categoryId, formData);
+        toast.success("Catégorie mise à jour avec succès");
       } else {
         await createCategory(formData);
-        toast.success("Category created successfully");
+        toast.success("Catégorie créée avec succès");
       }
     } catch (error) {
       toast.error(
-        category ? "Failed to update category" : "Failed to create category",
+        category
+          ? "Échec de la mise à jour de la catégorie"
+          : "Échec de la création de la catégorie",
         {
-          description: "Please try again later",
+          description: "Veuillez réessayer plus tard",
         }
       );
     } finally {
@@ -82,11 +84,11 @@ export function CategoryForm({ category }: CategoryFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="category_name">Category Name *</Label>
+        <Label htmlFor="category_name">Nom de la catégorie *</Label>
         <Input
           id="category_name"
           {...register("category_name")}
-          placeholder="Enter category name"
+          placeholder="Entrez le nom de la catégorie"
           className={errors.category_name ? "border-red-500" : ""}
         />
         {errors.category_name && (
@@ -99,7 +101,7 @@ export function CategoryForm({ category }: CategoryFormProps) {
         <ImageUrlEditor
           urls={imageUrls}
           onChange={(urls) => setValue("category_image", urls)}
-          placeholder="Enter image URL"
+          placeholder="Entrez l'URL de l'image"
         />
         {errors.category_image && (
           <p className="text-sm text-red-500">
@@ -111,13 +113,13 @@ export function CategoryForm({ category }: CategoryFormProps) {
       <div className="flex items-center space-x-4">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting
-            ? "Saving..."
+            ? "Enregistrement..."
             : category
-            ? "Update Category"
-            : "Create Category"}
+            ? "Mettre à jour la catégorie"
+            : "Créer la catégorie"}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.back()}>
-          Cancel
+          Annuler
         </Button>
       </div>
     </form>

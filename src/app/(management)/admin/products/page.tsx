@@ -23,20 +23,20 @@ export default function ProductsPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-          <p className="text-gray-600">Manage your product catalog</p>
+          <h1 className="text-2xl font-bold text-gray-900">Produits</h1>
+          <p className="text-gray-600">Gérez votre catalogue de Produits</p>
         </div>
         <Link href="/admin/products/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Add Product
+            Ajouter un Produit
           </Button>
         </Link>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>All Products</CardTitle>
+          <CardTitle>Tous les Produits</CardTitle>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<ProductsTableSkeleton />}>

@@ -22,20 +22,20 @@ export default function CategoriesPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Categories</h1>
-          <p className="text-gray-600">Manage product categories</p>
+          <h1 className="text-2xl font-bold text-gray-900">Catégories</h1>
+          <p className="text-gray-600">Gérer les Catégories de Produits</p>
         </div>
         <Link href="/admin/categories/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Add Category
+            Ajouter une Catégorie
           </Button>
         </Link>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>All Categories</CardTitle>
+          <CardTitle>Toutes les Catégories</CardTitle>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<CategoriesTableSkeleton />}>

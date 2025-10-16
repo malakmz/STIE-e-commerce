@@ -113,9 +113,9 @@ export function ProductsDataTable({
     setIsDeleting(true);
     try {
       await deleteProduct(id);
-      toast.success("Product deleted successfully");
+      toast.success("Produit supprimé avec succès");
     } catch (error) {
-      toast.error("Failed to delete product");
+      toast.error("Échec de la suppression du produit");
     } finally {
       setIsDeleting(false);
     }
@@ -126,9 +126,11 @@ export function ProductsDataTable({
     try {
       await deleteProducts(selectedProducts);
       setSelectedProducts([]);
-      toast.success(`${selectedProducts.length} products deleted successfully`);
+      toast.success(
+        `${selectedProducts.length} produit(s) supprimé(s) avec succès`
+      );
     } catch (error) {
-      toast.error("Failed to delete products");
+      toast.error("Échec de la suppression des produits");
     } finally {
       setIsDeleting(false);
     }
@@ -139,7 +141,7 @@ export function ProductsDataTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Input
-            placeholder="Search products..."
+            placeholder="Rechercher des produits..."
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -150,16 +152,16 @@ export function ProductsDataTable({
           </Button>
           <Select value={selectedCategory} onValueChange={handleCategoryFilter}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="Filter by category" />
+              <SelectValue placeholder="Filtrer par catégorie" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
+              <SelectItem value="all">Toutes les catégories</SelectItem>
               {categories.map((category) => (
                 <SelectItem
-                  key={category.category_id}
-                  value={category.category_id}
+                  key={category.categoryId}
+                  value={category.categoryId}
                 >
-                  {category.category_name}
+                  {category.categoryName}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -171,21 +173,21 @@ export function ProductsDataTable({
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm" disabled={isDeleting}>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete Selected ({selectedProducts.length})
+                Supprimer la sélection ({selectedProducts.length})
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Products</AlertDialogTitle>
+                <AlertDialogTitle>Supprimer les produits</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to delete {selectedProducts.length}{" "}
-                  selected products? This action cannot be undone.
+                  Êtes-vous sûr de vouloir supprimer {selectedProducts.length}{" "}
+                  produit(s) sélectionné(s) ? Cette action est irréversible.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
                 <AlertDialogAction onClick={handleBulkDelete}>
-                  Delete
+                  Supprimer
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -212,12 +214,12 @@ export function ProductsDataTable({
                   onClick={() => handleSort("name")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Name
+                  Nom
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
               <TableHead>Description</TableHead>
-              <TableHead>Category</TableHead>
+              <TableHead>Catégorie</TableHead>
               <TableHead>Images</TableHead>
               <TableHead className="w-24">Actions</TableHead>
             </TableRow>
@@ -229,7 +231,7 @@ export function ProductsDataTable({
                   colSpan={6}
                   className="text-center py-8 text-muted-foreground"
                 >
-                  No products found
+                  Aucun produit trouvé
                 </TableCell>
               </TableRow>
             ) : (
@@ -256,29 +258,29 @@ export function ProductsDataTable({
                       </span>
                     ) : (
                       <span className="text-sm text-gray-400">
-                        No description
+                        Aucune description
                       </span>
                     )}
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline">
-                      {product.category_name || "Unknown"}
+                      {product.category_name || "Inconnu"}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     {product.image && product.image.length > 0 ? (
                       <Badge variant="secondary">
-                        {product.image.length} images
+                        {product.image.length} image(s)
                       </Badge>
                     ) : (
-                      <span className="text-sm text-gray-400">No images</span>
+                      <span className="text-sm text-gray-400">
+                        Aucune image
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-2">
-                      <Link
-                        href={`/admin/products/${product.product_id}`}
-                      >
+                      <Link href={`/admin/products/${product.product_id}`}>
                         <Button variant="ghost" size="sm">
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -295,20 +297,22 @@ export function ProductsDataTable({
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Product</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              Supprimer le produit
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to delete "{product.name}"?
-                              This action cannot be undone.
+                              Êtes-vous sûr de vouloir supprimer "{product.name}
+                              " ? Cette action est irréversible.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>Annuler</AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() =>
                                 handleDeleteProduct(product.product_id)
                               }
                             >
-                              Delete
+                              Supprimer
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -325,8 +329,8 @@ export function ProductsDataTable({
       {pages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            Showing {(currentPage - 1) * 10 + 1} to{" "}
-            {Math.min(currentPage * 10, total)} of {total} products
+            Affichage de {(currentPage - 1) * 10 + 1} à{" "}
+            {Math.min(currentPage * 10, total)} sur {total} produits
           </p>
           <div className="flex items-center space-x-2">
             <Button
@@ -338,10 +342,10 @@ export function ProductsDataTable({
               disabled={currentPage <= 1}
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              Précédent
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {pages}
+              Page {currentPage} sur {pages}
             </span>
             <Button
               variant="outline"
@@ -351,7 +355,7 @@ export function ProductsDataTable({
               }
               disabled={currentPage >= pages}
             >
-              Next
+              Suivant
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

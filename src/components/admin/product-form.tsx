@@ -22,10 +22,10 @@ import { ImageUrlEditor } from "@/components/ui/image-url-editor";
 import { toast } from "sonner";
 
 const productSchema = z.object({
-  name: z.string().min(1, "Name is required").max(255, "Name too long"),
+  name: z.string().min(1, "Le nom est requis").max(255, "Nom trop long"),
   description: z.string().optional(),
-  image: z.array(z.string().url("Invalid URL")).optional(),
-  category_id: z.string().min(1, "Category is required"),
+  image: z.array(z.string().url("URL invalide")).optional(),
+  category_id: z.string().min(1, "La catégorie est requise"),
 });
 
 type ProductFormData = z.infer<typeof productSchema>;
@@ -76,14 +76,16 @@ export function ProductForm({ product }: ProductFormProps) {
 
       if (product) {
         await updateProduct(product.product_id, formData);
-        toast.success("Product updated successfully");
+        toast.success("Produit mis à jour avec succès");
       } else {
         await createProduct(formData);
-        toast.success("Product created successfully");
+        toast.success("Produit créé avec succès");
       }
     } catch (error) {
       toast.error(
-        product ? "Failed to update product" : "Failed to create product"
+        product
+          ? "Échec de la mise à jour du produit"
+          : "Échec de la création du produit"
       );
     } finally {
       setIsSubmitting(false);
@@ -93,11 +95,11 @@ export function ProductForm({ product }: ProductFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="name">Name *</Label>
+        <Label htmlFor="name">Nom *</Label>
         <Input
           id="name"
           {...register("name")}
-          placeholder="Enter product name"
+          placeholder="Entrez le nom du produit"
           className={errors.name ? "border-red-500" : ""}
         />
         {errors.name && (
@@ -110,7 +112,7 @@ export function ProductForm({ product }: ProductFormProps) {
         <Textarea
           id="description"
           {...register("description")}
-          placeholder="Enter product description"
+          placeholder="Entrez la description du produit"
           rows={4}
           className={errors.description ? "border-red-500" : ""}
         />
@@ -120,21 +122,18 @@ export function ProductForm({ product }: ProductFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label>Category *</Label>
+        <Label>Catégorie *</Label>
         <Select
           value={selectedCategoryId}
           onValueChange={(value) => setValue("category_id", value)}
         >
           <SelectTrigger className={errors.category_id ? "border-red-500" : ""}>
-            <SelectValue placeholder="Select a category" />
+            <SelectValue placeholder="Sélectionnez une catégorie" />
           </SelectTrigger>
           <SelectContent>
             {categories.map((category) => (
-              <SelectItem
-                key={category.category_id}
-                value={category.category_id}
-              >
-                {category.category_name}
+              <SelectItem key={category.categoryId} value={category.categoryId}>
+                {category.categoryName}
               </SelectItem>
             ))}
           </SelectContent>
@@ -149,7 +148,7 @@ export function ProductForm({ product }: ProductFormProps) {
         <ImageUrlEditor
           urls={imageUrls}
           onChange={(urls) => setValue("image", urls)}
-          placeholder="Enter image URL"
+          placeholder="Entrez l'URL de l'image"
         />
         {errors.image && (
           <p className="text-sm text-red-500">{errors.image.message}</p>
@@ -159,13 +158,13 @@ export function ProductForm({ product }: ProductFormProps) {
       <div className="flex items-center space-x-4">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting
-            ? "Saving..."
+            ? "Enregistrement..."
             : product
-            ? "Update Product"
-            : "Create Product"}
+            ? "Mettre à jour le produit"
+            : "Créer le produit"}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.back()}>
-          Cancel
+          Annuler
         </Button>
       </div>
     </form>

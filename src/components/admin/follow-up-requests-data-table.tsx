@@ -96,7 +96,7 @@ export function FollowUpRequestsDataTable({
 
   const formatDateTime = (date: string | Date) => {
     const dateObj = typeof date === "string" ? new Date(date) : date;
-    return dateObj.toLocaleString();
+    return dateObj.toLocaleString("fr-FR");
   };
 
   return (
@@ -104,7 +104,7 @@ export function FollowUpRequestsDataTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Input
-            placeholder="Search follow-up requests..."
+            placeholder="Rechercher des demandes de suivi..."
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -118,12 +118,12 @@ export function FollowUpRequestsDataTable({
             onValueChange={handleContactTypeFilter}
           >
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="Filter by type" />
+              <SelectValue placeholder="Filtrer par type" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="existing-order">Existing Order</SelectItem>
-              <SelectItem value="general-contact">General Contact</SelectItem>
+              <SelectItem value="all">Tous les types</SelectItem>
+              <SelectItem value="existing-order">Commande existante</SelectItem>
+              <SelectItem value="general-contact">Contact général</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -160,7 +160,7 @@ export function FollowUpRequestsDataTable({
                   onClick={() => handleSort("created_at")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Created
+                  Créé le
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -174,7 +174,7 @@ export function FollowUpRequestsDataTable({
                   colSpan={5}
                   className="text-center py-8 text-muted-foreground"
                 >
-                  No follow-up requests found
+                  Aucune demande de suivi trouvée
                 </TableCell>
               </TableRow>
             ) : (
@@ -194,7 +194,9 @@ export function FollowUpRequestsDataTable({
                     <Badge
                       className={contactTypeColors[followUpRequest.contactType]}
                     >
-                      {followUpRequest.contactType.replace("-", " ")}
+                      {followUpRequest.contactType === "existing-order"
+                        ? "Commande existante"
+                        : "Contact général"}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -222,7 +224,9 @@ export function FollowUpRequestsDataTable({
                       </SheetTrigger>
                       <SheetContent className="w-[600px] sm:w-[540px]">
                         <SheetHeader>
-                          <SheetTitle>Follow-up Request Details</SheetTitle>
+                          <SheetTitle>
+                            Détails de la demande de suivi
+                          </SheetTitle>
                         </SheetHeader>
                         {selectedFollowUpRequest && (
                           <FollowUpRequestDetail
@@ -242,8 +246,8 @@ export function FollowUpRequestsDataTable({
       {pages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            Showing {(currentPage - 1) * 10 + 1} to{" "}
-            {Math.min(currentPage * 10, total)} of {total} follow-up requests
+            Affichage de {(currentPage - 1) * 10 + 1} à{" "}
+            {Math.min(currentPage * 10, total)} sur {total} demandes de suivi
           </p>
           <div className="flex items-center space-x-2">
             <Button
@@ -255,10 +259,10 @@ export function FollowUpRequestsDataTable({
               disabled={currentPage <= 1}
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              Précédent
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {pages}
+              Page {currentPage} sur {pages}
             </span>
             <Button
               variant="outline"
@@ -268,7 +272,7 @@ export function FollowUpRequestsDataTable({
               }
               disabled={currentPage >= pages}
             >
-              Next
+              Suivant
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

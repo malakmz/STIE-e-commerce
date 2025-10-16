@@ -24,20 +24,20 @@ export default function ReviewsPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Reviews</h1>
-          <p className="text-gray-600">Manage customer reviews</p>
+          <h1 className="text-2xl font-bold text-gray-900">Avis</h1>
+          <p className="text-gray-600">Gérer les avis clients</p>
         </div>
         <Link href="/admin/reviews/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Add Review
+            Ajouter un Avis
           </Button>
         </Link>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>All Reviews</CardTitle>
+          <CardTitle>Tous les Avis</CardTitle>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<ReviewsTableSkeleton />}>

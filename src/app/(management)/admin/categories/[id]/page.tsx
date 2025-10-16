@@ -17,13 +17,17 @@ export default async function EditCategoryPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Edit Category</h1>
-        <p className="text-gray-600">Update category information</p>
+        <h1 className="text-2xl font-bold text-gray-900">
+          Modifier une Catégorie
+        </h1>
+        <p className="text-gray-600">
+          Mettre à jour les informations de la Catégorie
+        </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Category Details</CardTitle>
+          <CardTitle>Détails de la Catégorie</CardTitle>
         </CardHeader>
         <CardContent>
           <CategoryForm category={category} />

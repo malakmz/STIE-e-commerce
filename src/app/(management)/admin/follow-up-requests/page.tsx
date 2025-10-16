@@ -19,13 +19,13 @@ export default function FollowUpRequestsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Follow-up Requests</h1>
-        <p className="text-gray-600">Manage customer follow-up requests</p>
+        <h1 className="text-2xl font-bold text-gray-900">Demandes De Suivi</h1>
+        <p className="text-gray-600">Gérer les Demandes De Suivi des clients</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>All Follow-up Requests</CardTitle>
+          <CardTitle>Toutes les Demandes De Suivi</CardTitle>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<FollowUpRequestsTableSkeleton />}>
