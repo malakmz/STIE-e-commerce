@@ -17,13 +17,17 @@ export default async function EditProductPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Edit Product</h1>
-        <p className="text-gray-600">Update product information</p>
+        <h1 className="text-2xl font-bold text-gray-900">
+          Modifier un Produit
+        </h1>
+        <p className="text-gray-600">
+          Mettre à jour les informations du Produit
+        </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Product Details</CardTitle>
+          <CardTitle>Détails du Produit</CardTitle>
         </CardHeader>
         <CardContent>
           <ProductForm product={product} />

@@ -31,7 +31,6 @@ interface OrderRequestDetailProps {
 }
 
 export function OrderRequestDetail({ orderRequest }: OrderRequestDetailProps) {
-  // Ensure the state is typed as the union
   const [status, setStatus] = useState<OrderStatus>(
     orderRequest.status as OrderStatus
   );
@@ -46,23 +45,18 @@ export function OrderRequestDetail({ orderRequest }: OrderRequestDetailProps) {
       formData.append("status", status);
       await updateOrderRequestStatus(orderRequest.orderRequestId, formData);
 
-      toast.success("Order request status updated successfully");
-
-      // Keep the new status locally (optimistic UI).
-      // If you need the parent to know, expose an onUpdated callback and call it here.
-      // e.g. onUpdated?.(status)
-      // If orderRequest is kept in parent state, parent should update it.
+      toast.success("Statut de la demande de commande mis à jour avec succès");
     } catch (e) {
-      toast.error("Failed to update order request status");
-      // Optionally revert local state if you were doing optimistic updates before calling the API
-      // setStatus(orderRequest.status as OrderStatus);
+      toast.error(
+        "Échec de la mise à jour du statut de la demande de commande"
+      );
     } finally {
       setIsUpdating(false);
     }
   };
 
   const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString("en-US", {
+    new Date(dateString).toLocaleDateString("fr-FR", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -72,20 +66,20 @@ export function OrderRequestDetail({ orderRequest }: OrderRequestDetailProps) {
     <div className="space-y-6 mt-6">
       <div className="space-y-4">
         <div>
-          <h3 className="text-lg font-semibold">Client Information</h3>
+          <h3 className="text-lg font-semibold">Informations du client</h3>
           <div className="mt-2 space-y-2">
             <div>
-              <span className="text-sm font-medium text-gray-500">Name:</span>
+              <span className="text-sm font-medium text-gray-500">Nom :</span>
               <p className="text-sm">{orderRequest.clientName}</p>
             </div>
             <div>
-              <span className="text-sm font-medium text-gray-500">Email:</span>
+              <span className="text-sm font-medium text-gray-500">Email :</span>
               <p className="text-sm">{orderRequest.clientEmail}</p>
             </div>
             {orderRequest.clientPhone && (
               <div>
                 <span className="text-sm font-medium text-gray-500">
-                  Phone:
+                  Téléphone :
                 </span>
                 <p className="text-sm">{orderRequest.clientPhone}</p>
               </div>
@@ -96,28 +90,27 @@ export function OrderRequestDetail({ orderRequest }: OrderRequestDetailProps) {
         <Separator />
 
         <div>
-          <h3 className="text-lg font-semibold">Order Details</h3>
+          <h3 className="text-lg font-semibold">Détails de la commande</h3>
           <div className="mt-2 space-y-2">
             <div>
               <span className="text-sm font-medium text-gray-500">
-                Product:
+                Produit :
               </span>
               <p className="text-sm">
-                {orderRequest.productName || "Unknown Product"}
+                {orderRequest.productName || "Produit inconnu"}
               </p>
             </div>
             <div>
               <span className="text-sm font-medium text-gray-500">
-                Order Date:
+                Date de commande :
               </span>
               <p className="text-sm">{formatDate(orderRequest.orderDate)}</p>
             </div>
             <div>
               <span className="text-sm font-medium text-gray-500">
-                Current Status:
+                Statut actuel :
               </span>
               <div className="mt-1">
-                {/* Use the local state so the badge updates immediately */}
                 <Badge className={statusColors[status]}>{status}</Badge>
               </div>
             </div>
@@ -141,7 +134,7 @@ export function OrderRequestDetail({ orderRequest }: OrderRequestDetailProps) {
         <Separator />
 
         <div>
-          <h3 className="text-lg font-semibold">Update Status</h3>
+          <h3 className="text-lg font-semibold">Mettre à jour le statut</h3>
           <div className="mt-2 space-y-3">
             <Select
               value={status}
@@ -151,10 +144,10 @@ export function OrderRequestDetail({ orderRequest }: OrderRequestDetailProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-                <SelectItem value="fulfilled">Fulfilled</SelectItem>
+                <SelectItem value="pending">En attente</SelectItem>
+                <SelectItem value="approved">Approuvée</SelectItem>
+                <SelectItem value="rejected">Rejetée</SelectItem>
+                <SelectItem value="fulfilled">Exécutée</SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -164,7 +157,7 @@ export function OrderRequestDetail({ orderRequest }: OrderRequestDetailProps) {
               }
               className="w-full"
             >
-              {isUpdating ? "Updating..." : "Update Status"}
+              {isUpdating ? "Mise à jour..." : "Mettre à jour le statut"}
             </Button>
           </div>
         </div>

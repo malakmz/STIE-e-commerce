@@ -16,24 +16,38 @@ import {
 } from "lucide-react";
 
 const navigation = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { name: "Tableau de bord", href: "/admin", icon: LayoutDashboard },
   { name: "Services", href: "/admin/services", icon: Package },
-  { name: "Products", href: "/admin/products", icon: ShoppingBag },
-  { name: "Categories", href: "/admin/categories", icon: FolderOpen },
-  { name: "Reviews", href: "/admin/reviews", icon: Star },
-  { name: "Order Requests", href: "/admin/order-requests", icon: ClipboardList },
-  { name: "Follow-up Requests", href: "/admin/follow-up-requests", icon: MessageSquare },
+  { name: "Produits", href: "/admin/products", icon: ShoppingBag },
+  { name: "Catégories", href: "/admin/categories", icon: FolderOpen },
+  { name: "Avis", href: "/admin/reviews", icon: Star },
+  {
+    name: "Demandes de commande",
+    href: "/admin/order-requests",
+    icon: ClipboardList,
+  },
+  {
+    name: "Demandes de suivi",
+    href: "/admin/follow-up-requests",
+    icon: MessageSquare,
+  },
 ];
 
 interface SidebarBrand {
-  title?: string;       // e.g. "STIE Dashboard"
-  logoUrl?: string;     // e.g. "/logo.svg"
-  href?: string;        // where the brand link points to
+  title?: string; // e.g. "STIE Dashboard"
+  logoUrl?: string; // e.g. "/logo.svg"
+  href?: string; // where the brand link points to
 }
 
 export function AdminSidebar({
-  brand = { title: "STIE Dashboard", logoUrl: "/logo.svg", href: "/admin" },
-}: { brand?: SidebarBrand }) {
+  brand = {
+    title: "Tableau de bord STIE",
+    logoUrl: "/logo.svg",
+    href: "/admin",
+  },
+}: {
+  brand?: SidebarBrand;
+}) {
   const pathname = usePathname();
 
   return (
@@ -58,7 +72,7 @@ export function AdminSidebar({
           </div>
         )}
         <span className="truncate text-sm font-semibold text-slate-900">
-          {brand.title ?? "Dashboard"}
+          {brand.title ?? "Tableau de bord"}
         </span>
       </Link>
 

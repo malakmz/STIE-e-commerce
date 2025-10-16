@@ -14,9 +14,9 @@ import { createService, updateService, type Service } from "@/lib/services";
 import { ImageUrlEditor } from "@/components/ui/image-url-editor";
 
 const serviceSchema = z.object({
-  name: z.string().min(1, "Name is required").max(255, "Name too long"),
+  name: z.string().min(1, "Le nom est requis").max(255, "Nom trop long"),
   description: z.string().optional(),
-  image: z.array(z.string().url("Invalid URL")).optional(),
+  image: z.array(z.string().url("URL invalide")).optional(),
 });
 
 type ServiceFormData = z.infer<typeof serviceSchema>;
@@ -56,20 +56,22 @@ export function ServiceForm({ service }: ServiceFormProps) {
 
       if (service) {
         await updateService(service.service_id, formData);
-        toast.success("Service updated", {
-          description: "Service updated successfully.",
+        toast.success("Service mis à jour", {
+          description: "Le service a été mis à jour avec succès.",
         });
       } else {
         await createService(formData);
-        toast.success("Service created", {
-          description: "Service created successfully.",
+        toast.success("Service créé", {
+          description: "Le service a été créé avec succès.",
         });
       }
     } catch (error) {
       toast.error(
-        service ? "Failed to update service" : "Failed to create service",
+        service
+          ? "Échec de la mise à jour du service"
+          : "Échec de la création du service",
         {
-          description: "Please try again later",
+          description: "Veuillez réessayer plus tard",
         }
       );
     } finally {
@@ -80,11 +82,11 @@ export function ServiceForm({ service }: ServiceFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="name">Name *</Label>
+        <Label htmlFor="name">Nom *</Label>
         <Input
           id="name"
           {...register("name")}
-          placeholder="Enter service name"
+          placeholder="Entrez le nom du service"
           className={errors.name ? "border-red-500" : ""}
         />
         {errors.name && (
@@ -97,7 +99,7 @@ export function ServiceForm({ service }: ServiceFormProps) {
         <Textarea
           id="description"
           {...register("description")}
-          placeholder="Enter service description"
+          placeholder="Entrez la description du service"
           rows={4}
           className={errors.description ? "border-red-500" : ""}
         />
@@ -111,7 +113,7 @@ export function ServiceForm({ service }: ServiceFormProps) {
         <ImageUrlEditor
           urls={imageUrls}
           onChange={(urls) => setValue("image", urls)}
-          placeholder="Enter image URL"
+          placeholder="Entrez l'URL de l'image"
         />
         {errors.image && (
           <p className="text-sm text-red-500">{errors.image.message}</p>
@@ -121,13 +123,13 @@ export function ServiceForm({ service }: ServiceFormProps) {
       <div className="flex items-center space-x-4">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting
-            ? "Saving..."
+            ? "Enregistrement..."
             : service
-            ? "Update Service"
-            : "Create Service"}
+            ? "Mettre à jour le service"
+            : "Créer le service"}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.back()}>
-          Cancel
+          Annuler
         </Button>
       </div>
     </form>

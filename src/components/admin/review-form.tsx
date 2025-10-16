@@ -24,11 +24,11 @@ import { StarRatingInput } from "@/components/ui/star-rating-input";
 const reviewSchema = z.object({
   nb_stars: z
     .number()
-    .min(1, "Rating must be at least 1 star")
-    .max(5, "Rating cannot exceed 5 stars"),
+    .min(1, "La note doit être d'au moins 1 étoile")
+    .max(5, "La note ne peut pas dépasser 5 étoiles"),
   comment: z.string().optional(),
-  image: z.array(z.string().url("Invalid URL")).optional(),
-  product_id: z.string().min(1, "Product is required"),
+  image: z.array(z.string().url("URL invalide")).optional(),
+  product_id: z.string().min(1, "Le produit est requis"),
 });
 
 type ReviewFormData = z.infer<typeof reviewSchema>;
@@ -81,14 +81,16 @@ export function ReviewForm({ review }: ReviewFormProps) {
 
       if (review) {
         await updateReview(review.reviewId, formData);
-        toast.success("Review updated successfully");
+        toast.success("Avis mis à jour avec succès");
       } else {
         await createReview(formData);
-        toast.success("Review created successfully");
+        toast.success("Avis créé avec succès");
       }
     } catch (error) {
       toast.error(
-        review ? "Failed to update review" : "Failed to create review"
+        review
+          ? "Échec de la mise à jour de l'avis"
+          : "Échec de la création de l'avis"
       );
     } finally {
       setIsSubmitting(false);
@@ -98,13 +100,13 @@ export function ReviewForm({ review }: ReviewFormProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="space-y-2">
-        <Label>Product *</Label>
+        <Label>Produit *</Label>
         <Select
           value={selectedProductId}
           onValueChange={(value) => setValue("product_id", value)}
         >
           <SelectTrigger className={errors.product_id ? "border-red-500" : ""}>
-            <SelectValue placeholder="Select a product" />
+            <SelectValue placeholder="Sélectionnez un produit" />
           </SelectTrigger>
           <SelectContent>
             {products.map((product) => (
@@ -120,7 +122,7 @@ export function ReviewForm({ review }: ReviewFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label>Rating *</Label>
+        <Label>Note *</Label>
         <StarRatingInput
           rating={rating}
           onChange={(value) => setValue("nb_stars", value)}
@@ -131,12 +133,12 @@ export function ReviewForm({ review }: ReviewFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="comment">Comment</Label>
+        <Label htmlFor="comment">Commentaire</Label>
         <Textarea
           id="comment"
           value={comment}
           onChange={(e) => setValue("comment", e.target.value)}
-          placeholder="Enter review comment"
+          placeholder="Saisissez le commentaire de l'avis"
           rows={4}
           className={errors.comment ? "border-red-500" : ""}
         />
@@ -150,7 +152,7 @@ export function ReviewForm({ review }: ReviewFormProps) {
         <ImageUrlEditor
           urls={imageUrls}
           onChange={(urls) => setValue("image", urls)}
-          placeholder="Enter image URL"
+          placeholder="Entrez l'URL de l'image"
         />
         {errors.image && (
           <p className="text-sm text-red-500">{errors.image.message}</p>
@@ -160,13 +162,13 @@ export function ReviewForm({ review }: ReviewFormProps) {
       <div className="flex items-center space-x-4">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting
-            ? "Saving..."
+            ? "Enregistrement..."
             : review
-            ? "Update Review"
-            : "Create Review"}
+            ? "Mettre à jour l'avis"
+            : "Créer l'avis"}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.back()}>
-          Cancel
+          Annuler
         </Button>
       </div>
     </form>

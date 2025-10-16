@@ -34,10 +34,9 @@ import {
   ChevronRight,
   ArrowUpDown,
 } from "lucide-react";
-import { deleteCategory, deleteCategories } from "@/lib/categories"; // ← keep functions
+import { deleteCategory, deleteCategories } from "@/lib/categories";
 import { toast } from "sonner";
 
-/** Use the camelCase shape returned by getCategories */
 type UICategory = {
   categoryId: string;
   categoryName: string;
@@ -100,11 +99,13 @@ export function CategoriesDataTable({
     setIsDeleting(true);
     try {
       await deleteCategory(id);
-      toast.success("Category deleted", {
-        description: "Category deleted successfully.",
+      toast.success("Catégorie supprimée", {
+        description: "Catégorie supprimée avec succès.",
       });
     } catch {
-      toast.error("Error", { description: "Failed to delete category." });
+      toast.error("Erreur", {
+        description: "Échec de la suppression de la catégorie.",
+      });
     } finally {
       setIsDeleting(false);
     }
@@ -115,11 +116,13 @@ export function CategoriesDataTable({
     try {
       await deleteCategories(selectedCategories);
       setSelectedCategories([]);
-      toast.success("Bulk delete complete", {
-        description: `${selectedCategories.length} categories deleted successfully.`,
+      toast.success("Suppression multiple terminée", {
+        description: `${selectedCategories.length} catégories supprimées avec succès.`,
       });
     } catch {
-      toast.error("Error", { description: "Failed to delete Categories." });
+      toast.error("Erreur", {
+        description: "Échec de la suppression des catégories.",
+      });
     } finally {
       setIsDeleting(false);
     }
@@ -130,7 +133,7 @@ export function CategoriesDataTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Input
-            placeholder="Search categories..."
+            placeholder="Rechercher des catégories..."
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -146,22 +149,22 @@ export function CategoriesDataTable({
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm" disabled={isDeleting}>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Delete Selected ({selectedCategories.length})
+                Supprimer la sélection ({selectedCategories.length})
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Categories</AlertDialogTitle>
+                <AlertDialogTitle>Supprimer les catégories</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Are you sure you want to delete {selectedCategories.length}{" "}
-                  selected categories? This action cannot be undone and will
-                  fail if any category has products.
+                  Êtes-vous sûr de vouloir supprimer {selectedCategories.length}{" "}
+                  catégories sélectionnées ? Cette action est irréversible et
+                  échouera si une catégorie contient des produits.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
                 <AlertDialogAction onClick={handleBulkDelete}>
-                  Delete
+                  Supprimer
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -188,7 +191,7 @@ export function CategoriesDataTable({
                   onClick={() => handleSort("category_name")}
                   className="h-auto p-0 font-semibold"
                 >
-                  Name
+                  Nom
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
@@ -203,7 +206,7 @@ export function CategoriesDataTable({
                   colSpan={4}
                   className="text-center py-8 text-muted-foreground"
                 >
-                  No categories found
+                  Aucune catégorie trouvée
                 </TableCell>
               </TableRow>
             ) : (
@@ -230,7 +233,9 @@ export function CategoriesDataTable({
                         {category.categoryImage.length} images
                       </Badge>
                     ) : (
-                      <span className="text-sm text-gray-400">No images</span>
+                      <span className="text-sm text-gray-400">
+                        Aucune image
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -252,21 +257,24 @@ export function CategoriesDataTable({
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Category</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              Supprimer la catégorie
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
-                              Are you sure you want to delete "
-                              {category.categoryName}"? This action cannot be
-                              undone and will fail if the category has products.
+                              Êtes-vous sûr de vouloir supprimer "
+                              {category.categoryName}" ? Cette action est
+                              irréversible et échouera si la catégorie contient
+                              des produits.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>Annuler</AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() =>
                                 handleDeleteCategory(category.categoryId)
                               }
                             >
-                              Delete
+                              Supprimer
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -283,8 +291,8 @@ export function CategoriesDataTable({
       {pages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            Showing {(currentPage - 1) * 10 + 1} to{" "}
-            {Math.min(currentPage * 10, total)} of {total} categories
+            Affichage de {(currentPage - 1) * 10 + 1} à{" "}
+            {Math.min(currentPage * 10, total)} sur {total} catégories
           </p>
           <div className="flex items-center space-x-2">
             <Button
@@ -296,10 +304,10 @@ export function CategoriesDataTable({
               disabled={currentPage <= 1}
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              Précédent
             </Button>
             <span className="text-sm">
-              Page {currentPage} of {pages}
+              Page {currentPage} sur {pages}
             </span>
             <Button
               variant="outline"
@@ -309,7 +317,7 @@ export function CategoriesDataTable({
               }
               disabled={currentPage >= pages}
             >
-              Next
+              Suivant
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

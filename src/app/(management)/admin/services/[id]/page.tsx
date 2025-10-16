@@ -17,13 +17,17 @@ export default async function EditServicePage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Edit Service</h1>
-        <p className="text-gray-600">Update service information</p>
+        <h1 className="text-2xl font-bold text-gray-900">
+          Modifier le Service
+        </h1>
+        <p className="text-gray-600">
+          Mettre à jour les informations du service
+        </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Service Details</CardTitle>
+          <CardTitle>Détails du Service</CardTitle>
         </CardHeader>
         <CardContent>
           <ServiceForm service={service} />

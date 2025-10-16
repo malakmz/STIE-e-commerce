@@ -59,7 +59,7 @@ export function AdminTopbar({
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} className="text-rose-600">
               <LogOut className="mr-2 h-4 w-4" />
-              <span>Log out</span>
+              <span>Se déconnecter</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

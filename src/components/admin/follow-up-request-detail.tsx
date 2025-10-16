@@ -16,7 +16,7 @@ export function FollowUpRequestDetail({
 }: FollowUpRequestDetailProps) {
   const formatDateTime = (date: string | Date) => {
     const dateObj = typeof date === "string" ? new Date(date) : date;
-    return dateObj.toLocaleString("en-GB", {
+    return dateObj.toLocaleString("fr-FR", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -29,18 +29,20 @@ export function FollowUpRequestDetail({
     <div className="space-y-6 mt-6">
       <div className="space-y-4">
         <div>
-          <h3 className="text-lg font-semibold">Client Information</h3>
+          <h3 className="text-lg font-semibold">Informations du client</h3>
           <div className="mt-2 space-y-2">
             <div>
-              <span className="text-sm font-medium text-gray-500">Name:</span>
+              <span className="text-sm font-medium text-gray-500">Nom :</span>
               <p className="text-sm">{followUpRequest.clientName}</p>
             </div>
             <div>
-              <span className="text-sm font-medium text-gray-500">Email:</span>
+              <span className="text-sm font-medium text-gray-500">Email :</span>
               <p className="text-sm">{followUpRequest.clientEmail}</p>
             </div>
             <div>
-              <span className="text-sm font-medium text-gray-500">Phone:</span>
+              <span className="text-sm font-medium text-gray-500">
+                Téléphone :
+              </span>
               <p className="text-sm">{followUpRequest.clientPhone}</p>
             </div>
           </div>
@@ -49,23 +51,25 @@ export function FollowUpRequestDetail({
         <Separator />
 
         <div>
-          <h3 className="text-lg font-semibold">Request Details</h3>
+          <h3 className="text-lg font-semibold">Détails de la demande</h3>
           <div className="mt-2 space-y-2">
             <div>
               <span className="text-sm font-medium text-gray-500">
-                Contact Type:
+                Type de contact :
               </span>
               <div className="mt-1">
                 <Badge
                   className={contactTypeColors[followUpRequest.contactType]}
                 >
-                  {followUpRequest.contactType.replace("-", " ")}
+                  {followUpRequest.contactType === "existing-order"
+                    ? "Commande existante"
+                    : "Contact général"}
                 </Badge>
               </div>
             </div>
             <div>
               <span className="text-sm font-medium text-gray-500">
-                Created:
+                Créé le :
               </span>
               <p className="text-sm">
                 {formatDateTime(followUpRequest.createdAt)}
@@ -74,12 +78,12 @@ export function FollowUpRequestDetail({
             {followUpRequest.orderRequestId && (
               <div>
                 <span className="text-sm font-medium text-gray-500">
-                  Related Order:
+                  Commande associée :
                 </span>
                 <p className="text-sm">
                   {followUpRequest.clientName
-                    ? `Order by ${followUpRequest.clientName}`
-                    : "Order ID: " + followUpRequest.orderRequestId}
+                    ? `Commande par ${followUpRequest.clientName}`
+                    : "ID de la commande : " + followUpRequest.orderRequestId}
                 </p>
               </div>
             )}

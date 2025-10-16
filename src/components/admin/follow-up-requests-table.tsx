@@ -17,8 +17,6 @@ export async function FollowUpRequestsTable({
   const page = Number(searchParams.page) || 1;
   const search = searchParams.search ?? "";
 
-  // (optional) normalize sort to what your lib expects
-  // if your lib uses camelCase: clientName | contactType | createdAt
   const sort = (() => {
     const s = searchParams.sort ?? "createdAt";
     if (s === "client_name") return "clientName";
@@ -27,7 +25,6 @@ export async function FollowUpRequestsTable({
     return s; // assume already valid
   })();
 
-  // ✅ narrow order to the union
   const order: "asc" | "desc" = searchParams.order === "asc" ? "asc" : "desc";
 
   const contactType = searchParams.contact_type ?? "";
@@ -37,7 +34,7 @@ export async function FollowUpRequestsTable({
     10,
     search,
     sort,
-    order, // <- now correctly typed
+    order,
     contactType
   );
 
@@ -49,7 +46,7 @@ export async function FollowUpRequestsTable({
       currentPage={page}
       search={search}
       sort={sort}
-      order={order} // you can keep this as string in props or type it as 'asc' | 'desc'
+      order={order}
       selectedContactType={contactType}
     />
   );
