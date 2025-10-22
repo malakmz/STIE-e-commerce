@@ -97,11 +97,11 @@ export function ServicesDataTable({
     setIsDeleting(true);
     try {
       await deleteService(id);
-      toast.success("Service deleted", {
-        description: "Service deleted successfully.",
+      toast.success("Service supprimé", {
+        description: "Le service a été supprimé avec succès.",
       });
     } catch (error) {
-      toast.error("Error", { description: "Failed to delete service." });
+      toast.error("Erreur", { description: "Échec de la suppression du service." });
     } finally {
       setIsDeleting(false);
     }
@@ -111,12 +111,12 @@ export function ServicesDataTable({
     setIsDeleting(true);
     try {
       await deleteServices(selectedServices);
-      toast.success("Bulk delete complete", {
-        description: `${selectedServices.length} services deleted successfully.`,
+      toast.success("Suppression multiple terminée", {
+        description: `${selectedServices.length} service(s) supprimé(s) avec succès.`,
       });
       setSelectedServices([]);
     } catch (error) {
-      toast.error("Error", { description: "Failed to delete services." });
+      toast.error("Erreur", { description: "Échec de la suppression des services." });
     } finally {
       setIsDeleting(false);
     }
@@ -127,13 +127,13 @@ export function ServicesDataTable({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Input
-            placeholder="Search services..."
+            placeholder="Rechercher des services…"
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             className="w-64"
           />
-          <Button onClick={handleSearch} variant="outline" size="sm">
+          <Button onClick={handleSearch} variant="outline" size="sm" aria-label="Rechercher">
             <Search className="h-4 w-4" />
           </Button>
         </div>
@@ -148,10 +148,9 @@ export function ServicesDataTable({
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Supprimer des services</AlertDialogTitle>
+                <AlertDialogTitle>Supprimer les services</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Êtes-vous sûr de vouloir supprimer {selectedServices.length}{" "}
-                  les services sélectionnés ? Cette action est irréversible.
+                  Voulez-vous vraiment supprimer {selectedServices.length} service(s) sélectionné(s) ? Cette action est irréversible.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -222,30 +221,28 @@ export function ServicesDataTable({
                     {service.description ? (
                       <span className="text-sm text-gray-600">
                         {service.description.length > 100
-                          ? `${service.description.substring(0, 100)}...`
+                          ? `${service.description.substring(0, 100)}…`
                           : service.description}
                       </span>
                     ) : (
                       <span className="text-sm text-gray-400">
-                        Pas de description
+                        Aucune description
                       </span>
                     )}
                   </TableCell>
                   <TableCell>
                     {service.image && service.image.length > 0 ? (
                       <Badge variant="secondary">
-                        {service.image.length} images
+                        {service.image.length} image(s)
                       </Badge>
                     ) : (
-                      <span className="text-sm text-gray-400">
-                        Pas d'images
-                      </span>
+                      <span className="text-sm text-gray-400">Aucune image</span>
                     )}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center space-x-2">
                       <Link href={`/admin/services/${service.service_id}`}>
-                        <Button variant="ghost" size="sm">
+                        <Button variant="ghost" size="sm" aria-label="Modifier">
                           <Edit className="h-4 w-4" />
                         </Button>
                       </Link>
@@ -255,18 +252,16 @@ export function ServicesDataTable({
                             variant="ghost"
                             size="sm"
                             disabled={isDeleting}
+                            aria-label="Supprimer"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Supprimer le Service
-                            </AlertDialogTitle>
+                            <AlertDialogTitle>Supprimer le service</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Etes-vous sûr de vouloir supprimer "{service.name}
-                              "? Cette action est irréversible.
+                              Voulez-vous vraiment supprimer « {service.name} » ? Cette action est irréversible.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -293,8 +288,8 @@ export function ServicesDataTable({
       {pages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            Showing {(currentPage - 1) * 10 + 1} to{" "}
-            {Math.min(currentPage * 10, total)} of {total} services
+            Affichage de {(currentPage - 1) * 10 + 1} à{" "}
+            {Math.min(currentPage * 10, total)} sur {total} service(s)
           </p>
           <div className="flex items-center space-x-2">
             <Button

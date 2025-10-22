@@ -23,19 +23,19 @@ export default function ServicesPage({
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Services</h1>
-          <p className="text-gray-600">Gérez vos offres de Services</p>
+          <p className="text-gray-600">Gérez vos services</p>
         </div>
         <Link href="/admin/services/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Ajouter un Service
+            Ajouter un service
           </Button>
         </Link>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Tous les Services</CardTitle>
+          <CardTitle>Tous les services</CardTitle>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<ServicesTableSkeleton />}>

@@ -18,14 +18,20 @@ import {
 } from "@/components/ui/select";
 import { createProduct, updateProduct, type Product } from "@/lib/products";
 import { getAllCategories, type Category } from "@/lib/categories";
-import { ImageUrlEditor } from "@/components/ui/image-url-editor";
 import { toast } from "sonner";
 
 const productSchema = z.object({
-  name: z.string().min(1, "Le nom est requis").max(255, "Nom trop long"),
+  name: z.string().min(1, "Le nom est obligatoire").max(255, "Nom trop long"),
   description: z.string().optional(),
-  image: z.array(z.string().url("URL invalide")).optional(),
-  category_id: z.string().min(1, "La catégorie est requise"),
+  // FileList fourni par <input type="file" multiple />
+  images: z
+    .any()
+    .refine(
+      (val) => val === undefined || val instanceof FileList,
+      "Fichiers invalides"
+    )
+    .optional(),
+  category_id: z.string().min(1, "La catégorie est obligatoire"),
 });
 
 type ProductFormData = z.infer<typeof productSchema>;
@@ -38,6 +44,7 @@ export function ProductForm({ product }: ProductFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const router = useRouter();
+
   const {
     register,
     handleSubmit,
@@ -49,20 +56,19 @@ export function ProductForm({ product }: ProductFormProps) {
     defaultValues: {
       name: product?.name || "",
       description: product?.description || "",
-      image: product?.image || [],
+      // images: FileList géré par le navigateur
       category_id: product?.category_id || "",
     },
   });
 
-  const imageUrls = watch("image") || [];
   const selectedCategoryId = watch("category_id");
+  const selectedFiles = watch("images") as FileList | undefined;
 
   useEffect(() => {
-    const loadCategories = async () => {
+    (async () => {
       const categoriesData = await getAllCategories();
       setCategories(categoriesData);
-    };
-    loadCategories();
+    })();
   }, []);
 
   const onSubmit = async (data: ProductFormData) => {
@@ -71,8 +77,13 @@ export function ProductForm({ product }: ProductFormProps) {
       const formData = new FormData();
       formData.append("name", data.name);
       formData.append("description", data.description || "");
-      formData.append("image", JSON.stringify(data.image || []));
       formData.append("category_id", data.category_id);
+
+      if (data.images && data.images instanceof FileList) {
+        Array.from(data.images).forEach((file) => {
+          formData.append("images", file); // <- clé "images"
+        });
+      }
 
       if (product) {
         await updateProduct(product.product_id, formData);
@@ -99,7 +110,7 @@ export function ProductForm({ product }: ProductFormProps) {
         <Input
           id="name"
           {...register("name")}
-          placeholder="Entrez le nom du produit"
+          placeholder="Saisissez le nom du produit"
           className={errors.name ? "border-red-500" : ""}
         />
         {errors.name && (
@@ -132,7 +143,10 @@ export function ProductForm({ product }: ProductFormProps) {
           </SelectTrigger>
           <SelectContent>
             {categories.map((category) => (
-              <SelectItem key={category.categoryId} value={category.categoryId}>
+              <SelectItem
+                key={category.categoryId}
+                value={category.categoryId}
+              >
                 {category.categoryName}
               </SelectItem>
             ))}
@@ -144,21 +158,52 @@ export function ProductForm({ product }: ProductFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label>Images</Label>
-        <ImageUrlEditor
-          urls={imageUrls}
-          onChange={(urls) => setValue("image", urls)}
-          placeholder="Entrez l'URL de l'image"
+        <Label htmlFor="images">Images</Label>
+        <Input
+          id="images"
+          type="file"
+          accept="image/*"
+          multiple
+          {...register("images")}
+          className={errors.images ? "border-red-500" : ""}
         />
-        {errors.image && (
-          <p className="text-sm text-red-500">{errors.image.message}</p>
+        {errors.images && (
+          <p className="text-sm text-red-500">{String(errors.images.message)}</p>
         )}
+
+        {/* Aperçu simple de la sélection */}
+        {selectedFiles && selectedFiles.length > 0 && (
+          <ul className="list-disc pl-5 text-sm text-muted-foreground">
+            {Array.from(selectedFiles).map((file, i) => (
+              <li key={`${file.name}-${i}`}>
+                {file.name} ({Math.round(file.size / 1024)} Ko)
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Afficher d'éventuelles images existantes */}
+        {product?.image?.length ? (
+          <div className="space-y-1">
+            <p className="text-sm font-medium">Images existantes</p>
+            <div className="flex flex-wrap gap-3">
+              {product.image.map((url, i) => (
+                <img
+                  key={i}
+                  src={url}
+                  alt={`Image ${i + 1}`}
+                  className="h-16 w-16 rounded object-cover border"
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex items-center space-x-4">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting
-            ? "Enregistrement..."
+            ? "Enregistrement…"
             : product
             ? "Mettre à jour le produit"
             : "Créer le produit"}
