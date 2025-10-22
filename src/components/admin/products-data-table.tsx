@@ -156,10 +156,10 @@ export function ProductsDataTable({
               <SelectItem value="all">All Categories</SelectItem>
               {categories.map((category) => (
                 <SelectItem
-                  key={category.category_id}
-                  value={category.category_id}
+                  key={category.categoryId}
+                  value={category.categoryId}
                 >
-                  {category.category_name}
+                  {category.categoryName}
                 </SelectItem>
               ))}
             </SelectContent>

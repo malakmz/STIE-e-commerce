@@ -8,7 +8,8 @@ import { getDb } from "@/db"; // Drizzle client (mysql2)
 import { products, categories } from "@/db/schema"; // <-- adjust if categories is elsewhere
 import { and, asc, desc, eq, like, or, sql, type SQL } from "drizzle-orm";
 import * as schema from "@/db/schema";
-
+import { saveImagesFromFormData } from "./ImageUploads";
+import { makeRef } from "./ref";
 /* ===========================
    Shared helpers & types
 =========================== */
@@ -164,7 +165,6 @@ export async function getProductsByCategory(
 const productSchema = z.object({
   name: z.string().min(1, "Name is required").max(255, "Name too long"),
   description: z.string().nullable(),
-  image: z.array(z.string().url("Invalid URL")).nullable(),
   category_id: z.string().min(1, "Category is required"),
 });
 
@@ -293,61 +293,66 @@ export async function getProduct(id: string): Promise<Product | null> {
 export async function createProduct(formData: FormData) {
   const db = await getDb();
 
-  const data = {
-    name: formData.get("name") as string,
-    description: ((formData.get("description") as string) || null) as
-      | string
-      | null,
-    image: formData.get("image")
-      ? (JSON.parse(formData.get("image") as string) as string[])
-      : null,
-    category_id: formData.get("category_id") as string,
-  };
+  const name = String(formData.get("name") ?? "");
+  const description = (formData.get("description") as string) || null;
+  const category_id = String(formData.get("category_id") ?? "");
 
-  const validated = productSchema.parse(data);
+  // Sauvegarder les images -> URLs publiques
+  const imageUrls = await saveImagesFromFormData(formData, "products");
+  const { name: vName, description: vDesc, category_id: vCategoryId } =
+    productSchema.parse({ name, description, category_id });
+
+  const productRef = makeRef("PRD",8); // Génère un productRef unique de 8 caractères
 
   await db.insert(products).values({
     productId: crypto.randomUUID(),
-    name: validated.name,
-    description: validated.description,
-    // store as JSON if column is JSON; if it's TEXT/VARCHAR you can stringify:
-    image: validated.image as unknown as any,
-    categoryId: validated.category_id,
+    name: vName,
+    description: vDesc,
+    image: imageUrls,            // <- array<string>
+    categoryId: vCategoryId,
+    productRef: productRef,
   });
 
   revalidatePath("/admin/products");
   redirect("/admin/products");
 }
 
+
 export async function updateProduct(id: string, formData: FormData) {
   const db = await getDb();
 
-  const data = {
-    name: formData.get("name") as string,
-    description: ((formData.get("description") as string) || null) as
-      | string
-      | null,
-    image: formData.get("image")
-      ? (JSON.parse(formData.get("image") as string) as string[])
-      : null,
-    category_id: formData.get("category_id") as string,
-  };
+  const name = String(formData.get("name") ?? "");
+  const description = (formData.get("description") as string) || null;
+  const category_id = String(formData.get("category_id") ?? "");
 
-  const validated = productSchema.parse(data);
+  const newUrls = await saveImagesFromFormData(formData, "products");
+  const { name: vName, description: vDesc, category_id: vCategoryId } =
+    productSchema.parse({ name, description, category_id });
+
+  const current = await db
+    .select({ image: products.image })
+    .from(products)
+    .where(eq(products.productId, id))
+    .limit(1);
+
+  const existing = (current?.[0]?.image ?? []) as string[];
+  const imageToPersist = [...existing, ...newUrls];
+
 
   await db
     .update(products)
     .set({
-      name: validated.name,
-      description: validated.description,
-      image: validated.image as unknown as any,
-      categoryId: validated.category_id,
+      name: vName,
+      description: vDesc,
+      image: imageToPersist,
+      categoryId: vCategoryId,
     })
     .where(eq(products.productId, id));
 
   revalidatePath("/admin/products");
   redirect("/admin/products");
 }
+
 
 export async function deleteProduct(id: string) {
   const db = await getDb();

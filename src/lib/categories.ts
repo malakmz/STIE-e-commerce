@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import * as schema from "@/db/schema";
 import { asc, desc, eq, inArray, like, sql } from "drizzle-orm";
+import { saveImagesFromFormData } from "./ImageUploads";
 
 export async function getCategories() {
   const db = await getDb();
@@ -65,7 +66,6 @@ const categorySchema = z.object({
     .min(1, "Category name is required")
     .max(255, "Name too long"),
   // longtext JSON: array of URL strings or null
-  category_image: z.array(z.string().url("Invalid URL")).nullable(),
 });
 
 // Type from Drizzle (adjust if your table name differs)
@@ -141,46 +141,55 @@ export async function getCategory(id: string): Promise<Category | null> {
 export async function createCategory(formData: FormData) {
   const db = await getDb();
 
-  const data = {
-    category_name: String(formData.get("category_name") ?? ""),
-    category_image: formData.get("category_image")
-      ? parseJsonArray(formData.get("category_image") as string)
-      : null,
-  };
-  const validated = categorySchema.parse(data);
+  const category_name = String(formData.get("category_name") ?? "");
+  const { category_name: vName } = categorySchema.parse({ category_name });
+
+  // files -> URLs (uploads/categories)
+  const imageUrls = await saveImagesFromFormData(formData, "categories");
 
   await db.insert(schema.categories).values({
-    categoryId: crypto.randomUUID(), // Node 18+ built-in
-    categoryName: validated.category_name,
-    categoryImage: validated.category_image,
+    categoryId: crypto.randomUUID(),
+    categoryName: vName,
+    categoryImage: imageUrls, // JSON string[]
   });
 
   revalidatePath("/admin/categories");
   redirect("/admin/categories");
 }
 
+
 export async function updateCategory(id: string, formData: FormData) {
   const db = await getDb();
 
-  const data = {
-    category_name: String(formData.get("category_name") ?? ""),
-    category_image: formData.get("category_image")
-      ? parseJsonArray(formData.get("category_image") as string)
-      : null,
-  };
-  const validated = categorySchema.parse(data);
+  const category_name = String(formData.get("category_name") ?? "");
+  const { category_name: vName } = categorySchema.parse({ category_name });
+
+  const newUrls = await saveImagesFromFormData(formData, "categories");
+
+  // REPLACE: keep existing if none uploaded
+  let imageToPersist: string[] = newUrls;
+  if (newUrls.length === 0) {
+    const current = await db
+      .select({ image: schema.categories.categoryImage })
+      .from(schema.categories)
+      .where(eq(schema.categories.categoryId, id))
+      .limit(1);
+    const existing = current?.[0]?.image ?? [];
+    imageToPersist = Array.isArray(existing) ? existing.map(String) : [];
+  }
 
   await db
     .update(schema.categories)
     .set({
-      categoryName: validated.category_name,
-      categoryImage: validated.category_image,
+      categoryName: vName,
+      categoryImage: imageToPersist,
     })
     .where(eq(schema.categories.categoryId, id));
 
   revalidatePath("/admin/categories");
   redirect("/admin/categories");
 }
+
 
 export async function deleteCategory(id: string) {
   const db = await getDb();

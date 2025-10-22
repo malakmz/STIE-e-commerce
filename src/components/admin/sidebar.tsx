@@ -16,13 +16,13 @@ import {
 } from "lucide-react";
 
 const navigation = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { name: "Tableau de bord", href: "/admin", icon: LayoutDashboard },
   { name: "Services", href: "/admin/services", icon: Package },
-  { name: "Products", href: "/admin/products", icon: ShoppingBag },
-  { name: "Categories", href: "/admin/categories", icon: FolderOpen },
-  { name: "Reviews", href: "/admin/reviews", icon: Star },
-  { name: "Order Requests", href: "/admin/order-requests", icon: ClipboardList },
-  { name: "Follow-up Requests", href: "/admin/follow-up-requests", icon: MessageSquare },
+  { name: "Produits", href: "/admin/products", icon: ShoppingBag },
+  { name: "Catégories", href: "/admin/categories", icon: FolderOpen },
+  { name: "Avis", href: "/admin/reviews", icon: Star },
+  { name: "Commandes", href: "/admin/order-requests", icon: ClipboardList },
+  { name: "Demandes de suivi", href: "/admin/follow-up-requests", icon: MessageSquare },
 ];
 
 interface SidebarBrand {
