@@ -11,12 +11,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { createService, updateService, type Service } from "@/lib/services";
-import { ImageUrlEditor } from "@/components/ui/image-url-editor";
 
 const serviceSchema = z.object({
-  name: z.string().min(1, "Le nom est requis").max(255, "Nom trop long"),
+  name: z
+    .string()
+    .min(1, "Le nom est obligatoire")
+    .max(255, "Nom trop long"),
   description: z.string().optional(),
-  image: z.array(z.string().url("URL invalide")).optional(),
+  // RHF fournit un FileList pour un <input type="file" multiple />
+  images: z
+    .any()
+    .refine(
+      (val) => val === undefined || val instanceof FileList,
+      "Fichiers invalides"
+    )
+    .optional(),
 });
 
 type ServiceFormData = z.infer<typeof serviceSchema>;
@@ -32,7 +41,6 @@ export function ServiceForm({ service }: ServiceFormProps) {
   const {
     register,
     handleSubmit,
-    setValue,
     watch,
     formState: { errors },
   } = useForm<ServiceFormData>({
@@ -40,11 +48,11 @@ export function ServiceForm({ service }: ServiceFormProps) {
     defaultValues: {
       name: service?.name || "",
       description: service?.description || "",
-      image: service?.image || [],
+      // images: laissé vide par défaut; FileList est contrôlé par le navigateur
     },
   });
 
-  const imageUrls = watch("image") || [];
+  const selectedFiles = watch("images") as FileList | undefined;
 
   const onSubmit = async (data: ServiceFormData) => {
     setIsSubmitting(true);
@@ -52,7 +60,17 @@ export function ServiceForm({ service }: ServiceFormProps) {
       const formData = new FormData();
       formData.append("name", data.name);
       formData.append("description", data.description || "");
-      formData.append("image", JSON.stringify(data.image || []));
+
+      // Joindre chaque fichier sélectionné
+      if (data.images && data.images instanceof FileList) {
+        Array.from(data.images).forEach((file) => {
+          formData.append("images", file); // côté API, lisez `images` (array)
+        });
+      }
+
+      // Si vous souhaitez conserver d'anciennes images (URLs existantes) lors d'une édition,
+      // vous pouvez aussi envoyer leurs URLs pour que l'API décide quoi faire.
+      // formData.append("existing_images", JSON.stringify(service?.image ?? []));
 
       if (service) {
         await updateService(service.service_id, formData);
@@ -86,7 +104,7 @@ export function ServiceForm({ service }: ServiceFormProps) {
         <Input
           id="name"
           {...register("name")}
-          placeholder="Entrez le nom du service"
+          placeholder="Saisissez le nom du service"
           className={errors.name ? "border-red-500" : ""}
         />
         {errors.name && (
@@ -109,21 +127,52 @@ export function ServiceForm({ service }: ServiceFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label>Images</Label>
-        <ImageUrlEditor
-          urls={imageUrls}
-          onChange={(urls) => setValue("image", urls)}
-          placeholder="Entrez l'URL de l'image"
+        <Label htmlFor="images">Images</Label>
+        <Input
+          id="images"
+          type="file"
+          accept="image/*"
+          multiple
+          {...register("images")}
+          className={errors.images ? "border-red-500" : ""}
         />
-        {errors.image && (
-          <p className="text-sm text-red-500">{errors.image.message}</p>
+        {errors.images && (
+          <p className="text-sm text-red-500">{String(errors.images.message)}</p>
         )}
+
+        {/* Aperçu simple des fichiers sélectionnés */}
+        {selectedFiles && selectedFiles.length > 0 && (
+          <ul className="list-disc pl-5 text-sm text-muted-foreground">
+            {Array.from(selectedFiles).map((file, idx) => (
+              <li key={`${file.name}-${idx}`}>
+                {file.name} ({Math.round(file.size / 1024)} Ko)
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Si vous voulez afficher les images existantes lors de l'édition */}
+        {service?.image?.length ? (
+          <div className="space-y-1">
+            <p className="text-sm font-medium">Images existantes</p>
+            <div className="flex flex-wrap gap-3">
+              {service.image.map((url, i) => (
+                <img
+                  key={i}
+                  src={url}
+                  alt={`Image existante ${i + 1}`}
+                  className="h-16 w-16 rounded object-cover border"
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex items-center space-x-4">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting
-            ? "Enregistrement..."
+            ? "Enregistrement…"
             : service
             ? "Mettre à jour le service"
             : "Créer le service"}

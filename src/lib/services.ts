@@ -1,4 +1,3 @@
-// app/(management)/admin/services/actions.ts
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -8,13 +7,13 @@ import { getDb } from "@/db";
 import * as schema from "@/db/schema";
 import { asc, desc, eq, inArray, like, sql } from "drizzle-orm";
 import {services} from "@/db/schema";
+import { saveImagesFromFormData } from "./ImageUploads";
 
 
 // Zod validation
 const serviceSchema = z.object({
   name: z.string().min(1, "Name is required").max(255, "Name too long"),
   description: z.string().nullable(),
-  image: z.array(z.string().url("Invalid URL")).nullable(),
 });
 
 export type Service = {
@@ -123,56 +122,75 @@ export async function getService(id: string): Promise<Service | null> {
 // Create
 export async function createService(formData: FormData) {
   const db = await getDb();
-  const data = {
-    name: String(formData.get("name") ?? ""),
-    description: (formData.get("description") as string) || null,
-    image: formData.get("image")
-      ? parseJsonArray(formData.get("image") as string)
-      : null,
-  };
-  const validated = serviceSchema.parse(data);
+
+  const name = String(formData.get("name") ?? "");
+  const description = (formData.get("description") as string) || null;
+
+  // Sauvegarde des images (dossier uploads/services)
+  const imageUrls = await saveImagesFromFormData(formData, "services");
+
+  const { name: vName, description: vDescription } = serviceSchema.parse({
+    name,
+    description,
+  });
 
   const idColKey =
     "serviceId" in schema.services ? "serviceId" : ("service_id" as const);
 
   await db.insert(schema.services).values({
     [idColKey]: crypto.randomUUID(),
-    name: validated.name,
-    description: validated.description,
-    image: validated.image,
+    name: vName,
+    description: vDescription,
+    image: imageUrls, // array<string>
   } as any);
 
   revalidatePath("/admin/services");
   redirect("/admin/services");
 }
 
+
 // Update
 export async function updateService(id: string, formData: FormData) {
   const db = await getDb();
-  const data = {
-    name: String(formData.get("name") ?? ""),
-    description: (formData.get("description") as string) || null,
-    image: formData.get("image")
-      ? parseJsonArray(formData.get("image") as string)
-      : null,
-  };
-  const validated = serviceSchema.parse(data);
+
+  const name = String(formData.get("name") ?? "");
+  const description = (formData.get("description") as string) || null;
+
+  const newUrls = await saveImagesFromFormData(formData, "services");
+
+  const { name: vName, description: vDescription } = serviceSchema.parse({
+    name,
+    description,
+  });
 
   const idCol =
     (schema.services as any).serviceId ?? (schema.services as any).service_id;
 
+  // REPLACE: si pas de nouveaux fichiers, garder l'existant
+  let imageToPersist: string[] = newUrls;
+  if (newUrls.length === 0) {
+    const current = await db
+      .select({ image: schema.services.image })
+      .from(schema.services)
+      .where(eq(idCol, id))
+      .limit(1);
+    const existing = current?.[0]?.image ?? [];
+    imageToPersist = Array.isArray(existing) ? existing.map(String) : [];
+  }
+
   await db
     .update(schema.services)
     .set({
-      name: validated.name,
-      description: validated.description,
-      image: validated.image,
+      name: vName,
+      description: vDescription,
+      image: imageToPersist,
     })
     .where(eq(idCol, id));
 
   revalidatePath("/admin/services");
   redirect("/admin/services");
 }
+
 
 // Delete one
 export async function deleteService(id: string) {
