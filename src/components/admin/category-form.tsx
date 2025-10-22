@@ -92,7 +92,7 @@ export function CategoryForm({ category }: CategoryFormProps) {
         <Input
           id="category_name"
           {...register("category_name")}
-          placeholder="Entrez le nom de la catégorie"
+          placeholder="Saisissez le nom"
           className={errors.category_name ? "border-red-500" : ""}
         />
         {errors.category_name && (
